@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ _("Campaigns") }}{% endblock %}
+{% block content %}
+<h1>{{ _("Campaigns") }}</h1>
+<p class="lead">{{ _("One mail to a chosen group, now or at a set time.") }}</p>
+{% if may("editor") %}<form method="post" class="row">{{ csrf() }}<label>{{ _("Name") }}<input name="name" required maxlength="191"></label><button>{{ _("Create campaign") }}</button></form>{% endif %}
+{% if campaigns %}<table><thead><tr><th>{{ _("Name") }}</th><th>{{ _("State") }}</th><th>{{ _("Time") }}</th><th class="n">{{ _("Sent") }}</th><th class="n">{{ _("Clicks") }}</th><th class="n">{{ _("Unsubscribed") }}</th><th class="n">{{ _("Revenue") }}</th></tr></thead><tbody>
+{% for c in campaigns %}<tr><td><a href="{{ url_for('admin.campaign', number=c.id) }}">{{ c.name }}</a></td><td><span class="tag {{ c.state }}">{{ _(c.state) }}</span></td><td>{{ time(c.started_at or c.scheduled_at) }}</td>
+{% if c.numbers %}<td class="n">{{ number(c.numbers.sent) }}</td><td class="n">{{ rate(c.numbers.clicks_rate) }}</td><td class="n">{{ rate(c.numbers.unsubscribed_rate) }}</td><td class="n">{{ money(c.numbers.revenue) }}</td>{% else %}<td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td>{% endif %}</tr>{% endfor %}
+</tbody></table>{% else %}<p class="empty">{{ _("There are no campaigns yet.") }}</p>{% endif %}
+{% endblock %}

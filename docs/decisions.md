@@ -18,9 +18,10 @@
 
 **MIT license.** Anyone may use, change and sell the tool, as long as the copyright notice stays.
 
-## Open
+**Any provider by SMTP.** Prices and rules of providers change, so the tool is not built around one of them. Amazon SES, Mailgun, Postmark and Brevo are supported including their bounce reports, see [providers](providers.md).
 
-| Question | Issue |
-|---|---|
-| Which delivery provider? | [#8](https://github.com/arma004/email-marketing/issues/8) |
-| Is open tracking used at all? It needs consent and is unreliable, because some mail programs open every mail themselves. | [#20](https://github.com/arma004/email-marketing/issues/20) |
+**No open tracking by default.** It needs consent and is unreliable, because some mail programs open every mail themselves. Segments, A/B tests and reports use clicks and orders. It can be switched on.
+
+**No browser framework.** The administration is plain HTML with a little JavaScript. Nothing has to be built, nothing is loaded from other companies, and there are few packages that could bring a security hole along.
+
+**Polling plus notices.** The worker reads changes from the shop every few minutes, so a lost webhook never loses an order. Webhooks only make it faster.

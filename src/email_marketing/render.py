@@ -266,9 +266,7 @@ class _Blocks:
                     label = self.plain(block["button"])
                     content += f'<div style="padding-top:10px">{self.button(url, label, block, small=True)}</div>'
             cells.append(content)
-        return "".join(
-            self.pair(cells[start : start + 2], block, center=True) for start in range(0, len(cells), 2)
-        )
+        return "".join(self.pair(cells[start : start + 2], block, center=True) for start in range(0, len(cells), 2))
 
     @staticmethod
     def url_value(value: Any) -> str:
@@ -298,8 +296,7 @@ class _Blocks:
             content = self.render(inner)
             self.side = "32px"
             cells.append(
-                '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">'
-                f"{content}</table>"
+                f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">{content}</table>'
             )
         return self.pair(cells, block)
 
@@ -506,4 +503,3 @@ def rewrite_links(source: str, change: Callable[[str], str]) -> str:
         return f'{match[1]}"{html.escape(change(url))}"' if re.match(r"https?://", url, re.I) else match[0]
 
     return re.sub(r"""(<a\b[^>]*?\bhref\s*=\s*)(["'])(.*?)\2""", replace, source, flags=re.I | re.S)
-

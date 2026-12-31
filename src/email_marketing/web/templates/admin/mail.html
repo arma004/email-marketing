@@ -1,0 +1,16 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ mail.name }}{% endblock %}
+{% block content %}
+<div class="head"><label class="title"><span class="away">{{ _("Name") }}</span><input id="name" value="{{ mail.name }}" maxlength="191"></label>
+<div class="buttons"><button type="button" class="second" id="test">{{ _("Send a test") }}</button><button type="button" id="save">{{ _("Save") }}</button></div></div>
+<p id="status" class="status" role="status"></p>
+{% if mail.notes %}<details class="notice warn"><summary>{{ _("Imported. Please check these points:") }}</summary><p class="lines">{{ mail.notes }}</p></details>{% endif %}
+<div class="editor">
+<div><div id="languages" class="tabs"></div><div id="content-editor"></div></div>
+<div class="preview"><div class="tabs" id="devices"><button type="button" data-width="100%" aria-pressed="true">{{ _("Computer") }}</button><button type="button" data-width="375px" aria-pressed="false">{{ _("Phone") }}</button></div>
+<p class="inbox"><strong id="preview-subject"></strong> <span id="preview-preheader"></span></p>
+<iframe id="preview" title="{{ _('Preview') }}" sandbox="allow-popups"></iframe></div>
+</div>
+<script type="application/json" id="data">{{ data|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='mail.js') }}"></script>{% endblock %}

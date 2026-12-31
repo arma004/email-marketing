@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ form.name }}{% endblock %}
+{% block content %}
+<form method="post" data-watch>{{ csrf() }}
+<div class="head"><label class="title"><span class="away">{{ _("Name") }}</span><input name="name" value="{{ form.name }}" required maxlength="191"></label>{% if may("editor") %}<div class="buttons"><button>{{ _("Save") }}</button></div>{% endif %}</div>
+<section><label class="check"><input type="checkbox" name="active"{% if form.active %} checked{% endif %}>{{ _("The form is active") }}</label>
+<label class="check"><input type="checkbox" name="ask_first_name"{% if options.ask_first_name %} checked{% endif %}>{{ _("Ask for the first name") }}</label>
+<div class="row"><label>{{ _("Kind") }}<select name="style"><option value="popup"{% if options.style != "inline" %} selected{% endif %}>{{ _("Popup") }}</option><option value="inline"{% if options.style == "inline" %} selected{% endif %}>{{ _("Only inside of a page") }}</option></select></label>
+<label>{{ _("Popup after seconds") }}<input type="number" name="delay_seconds" min="0" max="300" value="{{ options.delay_seconds }}"></label>
+<label>{{ _("Add to list") }}<select name="list_id"><option value="">{{ _("No list") }}</option>{% for l in lists %}<option value="{{ l.id }}"{% if l.id == form.list_id %} selected{% endif %}>{{ l.name }}</option>{% endfor %}</select></label></div></section>
+<div class="pair">{% for language, texts in words.items() %}<section><h2>{{ {"en": _("English"), "de": _("German")}.get(language, language) }}</h2>
+{% for name, label in [("title", _("Heading")), ("text", _("Text")), ("consent", _("Consent")), ("button", _("Button"))] %}<label>{{ label }}{% if name in ("text", "consent") %}<textarea name="{{ language }}.{{ name }}" rows="4">{{ texts[name] }}</textarea>{% else %}<input name="{{ language }}.{{ name }}" value="{{ texts[name] }}">{% endif %}</label>{% endfor %}</section>{% endfor %}</div></form>
+<section><h2>{{ _("Put it into the shop") }}</h2>
+<p>{{ _("Paste this line into the theme, before the end of the page:") }}</p><pre>&lt;script src="{{ settings.web.public_url }}/forms/{{ form.public_id }}.js" async&gt;&lt;/script&gt;</pre>
+<p>{{ _("To show the form at a certain place, add this there:") }}</p><pre>&lt;div data-signup-form="{{ form.public_id }}"&gt;&lt;/div&gt;</pre>
+<p>{{ _("It also has its own page:") }} <a href="{{ settings.web.public_url }}/signup/{{ form.public_id }}" target="_blank" rel="noopener">{{ settings.web.public_url }}/signup/{{ form.public_id }}</a></p></section>
+{% if may("editor") %}<form method="post" action="{{ url_for('admin.delete_form', number=form.id) }}" data-ask="{{ _('Delete this form?') }}">{{ csrf() }}<button class="plain danger">{{ _("Delete form") }}</button></form>{% endif %}
+{% endblock %}

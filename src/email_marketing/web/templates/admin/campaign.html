@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ campaign.name }}{% endblock %}
+{% macro groups(side, chosen) %}
+{% for kind, entries in [("list", lists), ("segment", segments)] %}{% for e in entries %}
+<label class="check"><input type="checkbox" name="{{ side }}" value="{{ kind }}:{{ e.id }}"{% if {"type": kind, "id": e.id} in chosen %} checked{% endif %}>{{ e.name }} <span class="quiet">{{ _("List") if kind == "list" else _("Segment") }}</span></label>
+{% endfor %}{% endfor %}
+{% endmacro %}
+{% block content %}
+<form method="post" id="campaign" data-watch>{{ csrf() }}
+<div class="head"><label class="title"><span class="away">{{ _("Name") }}</span><input name="name" value="{{ campaign.name }}" required maxlength="191"></label>{% if may("editor") %}<div class="buttons"><button>{{ _("Save") }}</button></div>{% endif %}</div>
+<section><h2>{{ _("Who gets it?") }}</h2>
+<div class="pair"><fieldset><legend>{{ _("Send to") }}</legend>
+<label class="check"><input type="checkbox" name="include" value="all"{% if {"type": "all"} in audience.include %} checked{% endif %}>{{ _("Everybody who may be mailed") }}</label>{{ groups("include", audience.include) }}</fieldset>
+<fieldset><legend>{{ _("But not to") }}</legend>{{ groups("exclude", audience.exclude or []) }}{% if not lists and not segments %}<p class="empty">{{ _("There are no segments or lists yet.") }}</p>{% endif %}</fieldset></div>
+<label class="check"><input type="checkbox" name="ignore_limit"{% if campaign.ignore_limit %} checked{% endif %}>{{ _("Also send to contacts who already got {number} mails this week", number=settings.sending.max_per_contact_and_week) }}</label></section>
+<section><h2>{{ _("What do they get?") }}</h2>
+<div class="row"><label>{{ _("Mail") }}<select name="mail_id"><option value="">{{ _("Please choose") }}</option>{% for id, name in mails.items() %}<option value="{{ id }}"{% if id == campaign.mail_id %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>{% if campaign.mail_id %}<a href="{{ url_for('admin.edit_mail', number=campaign.mail_id) }}">{{ _("Edit and preview") }}</a>{% else %}<a href="{{ url_for('admin.mail_list') }}">{{ _("Create mail") }}</a>{% endif %}</div>
+<details{% if campaign.mail_b_id %} open{% endif %}><summary>{{ _("Test two versions") }}</summary>
+<p>{{ _("Both versions go to a part of the recipients first. The better one goes to everybody else.") }}</p>
+<div class="row"><label>{{ _("Version B") }}<select name="mail_b_id"><option value="">{{ _("No test") }}</option>{% for id, name in mails.items() %}<option value="{{ id }}"{% if id == campaign.mail_b_id %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+<label>{{ _("Size of the test in percent") }}<input type="number" name="ab_percent" min="2" max="100" value="{{ campaign.ab_percent }}"></label>
+<label>{{ _("Decide after hours") }}<input type="number" name="ab_hours" min="1" max="168" value="{{ campaign.ab_hours }}"></label>
+<label>{{ _("The winner has more") }}<select name="ab_metric">{% for value, text in [("clicks", _("Clicks")), ("revenue", _("Revenue"))] + ([("opens", _("Opens"))] if settings.tracking.opens else []) %}<option value="{{ value }}"{% if value == campaign.ab_metric %} selected{% endif %}>{{ text }}</option>{% endfor %}</select></label></div></details></section>
+</form>
+<section class="release"><h2>{{ _("Send") }}</h2>
+{% if problem %}<p class="notice warn">{{ _("Not ready yet") }}: {{ _(problem) }}</p>
+{% elif may("editor") %}
+<p class="count">{{ _("{number} contacts will get this mail.", number=number(ready)) }}</p>
+{% if settings.sending.test_mode %}<p class="notice warn">{{ _("Test mode is on. Only the test recipients really get the mail, everybody else is skipped.") }}</p>{% endif %}
+<form method="post" action="{{ url_for('admin.send_campaign', number=campaign.id) }}" class="row" id="release" data-ask="{{ _('Really send this campaign to {number} contacts?', number=number(ready)) }}">{{ csrf() }}<input type="hidden" name="expected" value="{{ ready }}">
+<label>{{ _("Time ({zone}), empty for now", zone=settings.shop.timezone) }}<input type="datetime-local" name="when"></label><button>{{ _("Release") }}</button></form>
+{% endif %}</section>
+{% if may("editor") %}<form method="post" action="{{ url_for('admin.delete_campaign', number=campaign.id) }}" data-ask="{{ _('Delete this campaign?') }}">{{ csrf() }}<button class="plain danger">{{ _("Delete campaign") }}</button></form>{% endif %}
+{% endblock %}

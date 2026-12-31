@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ _("Overview") }}{% endblock %}
+{% block content %}
+<div class="head"><h1>{{ _("Overview") }}</h1>
+<p class="tabs"><a href="?days=30"{% if days == 30 %} aria-current="true"{% endif %}>{{ _("30 days") }}</a><a href="?days=90"{% if days == 90 %} aria-current="true"{% endif %}>{{ _("90 days") }}</a></p></div>
+{% if state.paused %}<p class="notice bad">{{ _("All sending is stopped") }}: {{ _(state.paused.reason) }}. <a href="{{ url_for('admin.settings_page') }}">{{ _("Settings") }}</a></p>{% endif %}
+{% if not state.worker_ok %}<p class="notice bad">{{ _("The worker is not running, so no mail leaves and nothing is read from the shop.") }}</p>{% endif %}
+{% for problem in state.problems %}<p class="notice bad">{{ problem }}</p>{% endfor %}
+<dl class="numbers">
+<div><dt>{{ _("Revenue from mails") }}</dt><dd>{{ money(report.total.revenue) }}</dd><dd class="more">{{ _("of {total} in the shop", total=money(report.shop_revenue)) }}</dd></div>
+<div><dt>{{ _("Mails sent") }}</dt><dd>{{ number(report.total.sent) }}</dd><dd class="more">{{ _("{number} waiting", number=number(state.waiting)) }}</dd></div>
+<div><dt>{{ _("Click rate") }}</dt><dd>{{ rate(report.total.clicks_rate) }}</dd><dd class="more">{{ _("{rate} unsubscribed", rate=rate(report.total.unsubscribed_rate)) }}</dd></div>
+<div><dt>{{ _("May be mailed") }}</dt><dd>{{ number(people.mailable) }}</dd><dd class="more">{{ _("of {total} contacts", total=number(people.contacts)) }}</dd></div>
+</dl>
+<section>
+<h2>{{ _("Sent and clicked per day") }}</h2>
+{% set top = (report.days|map(attribute="sent")|max) or 1 %}
+{% if report.total.sent %}
+<svg class="chart" viewBox="0 0 {{ days * 10 }} 120" preserveAspectRatio="none" role="img" aria-label="{{ _('Sent and clicked per day') }}">
+{% for day in report.days %}
+<g><title>{{ day.day.strftime("%d.%m.") }}: {{ _("{sent} sent, {clicks} clicked", sent=number(day.sent), clicks=number(day.clicks)) }}</title>
+<rect class="hit" x="{{ loop.index0 * 10 }}" y="0" width="10" height="120"/>
+<rect class="sent" x="{{ loop.index0 * 10 + 1 }}" y="{{ 120 - 116 * day.sent / top }}" width="8" height="{{ 116 * day.sent / top }}"/>
+<rect class="clicked" x="{{ loop.index0 * 10 + 1 }}" y="{{ 120 - 116 * day.clicks / top }}" width="8" height="{{ 116 * day.clicks / top }}"/></g>
+{% endfor %}
+</svg>
+<p class="scale"><span>{{ report.days[0].day.strftime("%d.%m.") }}</span><span class="legend"><i class="sent"></i>{{ _("Sent") }} <i class="clicked"></i>{{ _("Clicked") }} · {{ _("highest day: {number}", number=number(top)) }}</span><span>{{ _("today") }}</span></p>
+{% else %}<p class="empty">{{ _("No mail was sent in this time.") }}</p>{% endif %}
+</section>
+<div class="pair">
+<section><h2>{{ _("Last campaigns") }}</h2>
+{% if recent %}<table><thead><tr><th>{{ _("Name") }}</th><th class="n">{{ _("Sent") }}</th><th class="n">{{ _("Clicks") }}</th><th class="n">{{ _("Revenue") }}</th></tr></thead><tbody>
+{% for c in recent %}<tr><td><a href="{{ url_for('admin.campaign', number=c.id) }}">{{ c.name }}</a></td><td class="n">{{ number(c.numbers.sent) }}</td><td class="n">{{ rate(c.numbers.clicks_rate) }}</td><td class="n">{{ money(c.numbers.revenue) }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="empty">{{ _("No campaign was sent yet.") }} <a href="{{ url_for('admin.campaign_list') }}">{{ _("Campaigns") }}</a></p>{% endif %}</section>
+<section><h2>{{ _("Live flows") }}</h2>
+{% if live %}<table><thead><tr><th>{{ _("Name") }}</th><th class="n">{{ _("Sent") }}</th><th class="n">{{ _("Clicks") }}</th><th class="n">{{ _("Revenue") }}</th></tr></thead><tbody>
+{% for f in live %}<tr><td><a href="{{ url_for('admin.edit_flow', number=f.id) }}">{{ f.name }}</a></td><td class="n">{{ number(f.numbers.sent) }}</td><td class="n">{{ rate(f.numbers.clicks_rate) }}</td><td class="n">{{ money(f.numbers.revenue) }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="empty">{{ _("No flow is live yet.") }} <a href="{{ url_for('admin.flow_list') }}">{{ _("Flows") }}</a></p>{% endif %}</section>
+</div>
+{% endblock %}

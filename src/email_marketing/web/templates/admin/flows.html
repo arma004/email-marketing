@@ -1,0 +1,12 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ _("Flows") }}{% endblock %}
+{% block content %}
+<h1>{{ _("Flows") }}</h1>
+<p class="lead">{{ _("Something happens, and a series of mails follows on its own.") }}</p>
+{% if flows %}<table><thead><tr><th>{{ _("Name") }}</th><th>{{ _("State") }}</th><th class="n">{{ _("Sent") }}</th><th class="n">{{ _("Clicks") }}</th><th class="n">{{ _("Unsubscribed") }}</th><th class="n">{{ _("Revenue") }}</th></tr></thead><tbody>
+{% for f in flows %}<tr><td><a href="{{ url_for('admin.edit_flow', number=f.id) }}">{{ f.name }}</a>{% if f.notes %} <span class="tag warn">{{ _("Check") }}</span>{% endif %}</td><td><span class="tag {{ f.state }}">{{ _(f.state) }}</span></td><td class="n">{{ number(f.numbers.sent) }}</td><td class="n">{{ rate(f.numbers.clicks_rate) }}</td><td class="n">{{ rate(f.numbers.unsubscribed_rate) }}</td><td class="n">{{ money(f.numbers.revenue) }}</td></tr>{% endfor %}
+</tbody></table>{% endif %}
+{% if may("editor") %}<h2>{{ _("Ready-made flows") }}</h2><p class="lead">{{ _("They start as a draft, with mails in the languages of the shop. Nothing is sent until you switch them on.") }}</p><ul class="cards">
+{% for key, preset in presets.items() %}<li><h3>{{ _(preset.name) }}</h3><p>{{ _(preset.description) }}</p><form method="post">{{ csrf() }}<input type="hidden" name="preset" value="{{ key }}"><button class="second">{{ _("Add") }}</button></form></li>{% endfor %}</ul>
+<form method="post" class="row">{{ csrf() }}<label>{{ _("Name") }}<input name="name" required maxlength="191"></label><button>{{ _("Create an own flow") }}</button></form>{% endif %}
+{% endblock %}

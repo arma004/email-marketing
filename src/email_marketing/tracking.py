@@ -52,9 +52,7 @@ def open_(connection: Connection, token: str, agent: str) -> None:
             connection, "UPDATE messages SET opened_at = %s WHERE id = %s AND opened_at IS NULL", now(), number
         )
         if first:
-            events.record(
-                connection, message["contact_id"], "mail_opened", "opened", str(number), message_id=number
-            )
+            events.record(connection, message["contact_id"], "mail_opened", "opened", str(number), message_id=number)
 
 
 def attribute(connection: Connection, settings: Settings) -> int:

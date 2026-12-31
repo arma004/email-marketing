@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ _("Contacts") }}{% endblock %}
+{% block content %}
+<h1>{{ _("Contacts") }}</h1>
+<form class="row"><label>{{ _("Name or mail address") }}<input type="search" name="q" value="{{ search }}"></label>
+<label>{{ _("Consent") }}<select name="state">{% for value, text in [("", _("All")), ("mailable", _("May be mailed")), ("subscribed", _("subscribed")), ("pending", _("pending")), ("unsubscribed", _("unsubscribed"))] %}<option value="{{ value }}"{% if value == state %} selected{% endif %}>{{ text }}</option>{% endfor %}</select></label><button class="second">{{ _("Search") }}</button></form>
+<p class="count">{{ _("{number} contacts", number=number(total)) }}</p>
+{% if contacts %}<table><thead><tr><th>{{ _("Mail address") }}</th><th>{{ _("Name") }}</th><th>{{ _("Consent") }}</th><th>{{ _("Language") }}</th><th class="n">{{ _("Orders") }}</th></tr></thead><tbody>
+{% for c in contacts %}<tr><td><a href="{{ url_for('admin.contact', number=c.id) }}">{{ c.email }}</a></td><td>{{ c.first_name or "" }} {{ c.last_name or "" }}</td><td>{% if c.mailable %}<span class="tag live">{{ _("May be mailed") }}</span>{% else %}<span class="tag">{{ _(c.consent_state or "none") }}</span>{% endif %}</td><td>{{ c.language or "–" }}</td><td class="n">{{ number(c.orders) }}</td></tr>{% endfor %}
+</tbody></table>
+{% if pages > 1 %}<p class="pages">{% if page > 1 %}<a href="{{ url_for('admin.contact_list', q=search, state=state, page=page - 1) }}">{{ _("Back") }}</a>{% endif %} {{ _("Page {page} of {pages}", page=page, pages=pages) }} {% if page < pages %}<a href="{{ url_for('admin.contact_list', q=search, state=state, page=page + 1) }}">{{ _("Next") }}</a>{% endif %}</p>{% endif %}
+{% else %}<p class="empty">{{ _("Nobody found.") }}</p>{% endif %}
+{% endblock %}

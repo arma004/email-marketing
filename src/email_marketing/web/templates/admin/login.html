@@ -1,0 +1,14 @@
+{% extends "admin/plain.html" %}
+{% block title %}{{ _("Log in") }}{% endblock %}
+{% block content %}
+<h1>{{ _("Log in") }}</h1>
+<form method="post" action="{{ url_for('admin.do_login') }}" class="stack">
+<input type="hidden" name="next" value="{{ request.args.get('next') or request.form.get('next', '') }}">
+<label>{{ _("Mail address") }}<input type="email" name="email" value="{{ email }}" required autocomplete="username"{% if not email %} autofocus{% endif %}></label>
+<label>{{ _("Password") }}<input type="password" name="password" required autocomplete="current-password"{% if email %} autofocus{% endif %}></label>
+{% if need_code %}
+<label>{{ _("Code from your authenticator app") }}<input name="code" inputmode="numeric" pattern="[0-9 ]{6,7}" required autocomplete="one-time-code"></label>
+{% endif %}
+<button>{{ _("Log in") }}</button>
+</form>
+{% endblock %}

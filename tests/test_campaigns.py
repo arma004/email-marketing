@@ -120,9 +120,7 @@ class CampaignTest(ToolTest):
         campaigns.schedule(self.connection, self.settings, number, None, 2)
         self.work()
         url = self.click(agent="BarracudaScanner/1.0")
-        self.assertEqual(
-            url, "https://shop.example.com?utm_source=email&utm_medium=campaign&utm_campaign=News"
-        )
+        self.assertEqual(url, "https://shop.example.com?utm_source=email&utm_medium=campaign&utm_campaign=News")
         self.assertEqual(self.one("SELECT COUNT(clicked_at) FROM messages"), 0)
         self.click(hours_later=0)
         self.assertEqual(self.one("SELECT COUNT(clicked_at) FROM messages"), 0)

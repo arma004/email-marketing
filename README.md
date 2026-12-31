@@ -2,15 +2,20 @@
 
 Self-hosted email marketing for any online shop: contacts, segments, campaigns and automated flows. The feature set is inspired by Klaviyo.
 
-> **Status: under construction.** The foundation is being built, no mail is sent yet. The [roadmap](docs/roadmap.md) shows what comes next.
+![Overview of the administration](docs/images/overview.png)
 
 | | |
 |---|---|
-| [🗺️ Roadmap](docs/roadmap.md) | Six steps, from the first contact to the move from Klaviyo |
-| [🚀 Installation](docs/installation.md) | Requirements, setup and settings |
+| [🚀 Installation](docs/installation.md) | From the sample shop to the first real mail |
+| [📖 Usage guide](docs/usage.md) | Mails, segments, campaigns, flows and forms |
+| [📬 Sending](docs/sending.md) | The way of a mail, limits and safety |
+| [✉️ Mail providers](docs/providers.md) | Settings and bounce reports |
+| [🔒 Privacy and security](docs/privacy.md) | What is stored, for how long, and how it is protected |
 | [🔌 Connectors](docs/connectors.md) | How a shop system is attached |
+| [⌨️ API and commands](docs/api.md) | Command line, events from other programs, monitoring |
 | [🗄️ Database](docs/database.md) | Tables, and the rule for who may be mailed |
-| [🧠 Technical decisions](docs/decisions.md) | What is decided, what is still open, and why |
+| [🧠 Technical decisions](docs/decisions.md) | What was decided, and why |
+| [🗺️ Roadmap](docs/roadmap.md) | Six steps, from the first contact to the move from Klaviyo |
 
 ## Description
 
@@ -18,7 +23,7 @@ Tools like Klaviyo charge by the number of contacts, so a growing list costs mor
 
 The tool is not tied to a certain shop. Everything that differs between shops, such as name, sender, design, languages and limits, is a setting of the installation. Shop systems are attached through connectors, and Shopify is the first one.
 
-What it is meant to do:
+What it does:
 
 - welcome new subscribers after a confirmed signup
 - remind people of an abandoned checkout
@@ -29,9 +34,42 @@ What it is meant to do:
 
 Order confirmations and other service mails stay outside this project. They must arrive even when marketing is stopped.
 
-## Planned technologies
+## Quick start
 
-Python, MariaDB, the Shopify Admin API for the first connector and a mail delivery provider that is [still to be chosen](https://github.com/arma004/email-marketing/issues/8).
+With Python 3.10 or newer and MariaDB 10.4 or newer, and a database as described in [installation](docs/installation.md):
+
+```sh
+pip install -e .
+cp settings.example.toml settings.toml && cp .env.example .env   # then fill in the database
+email-marketing secret                    # copy it into .env as EMAIL_MARKETING_SECRET_KEY
+email-marketing migrate && email-marketing sync && email-marketing demo
+email-marketing user you@example.com      # prints your invitation link
+email-marketing web
+```
+
+This uses an invented shop, and no mail leaves your computer.
+
+![Editor for mails with preview](docs/images/mail.png)
+
+## Technologies used
+
+Python with Flask, Jinja and Waitress, MariaDB, plain HTML and JavaScript. Shopify Admin API for the first connector, SMTP for sending.
+
+## Project structure
+
+```
+src/email_marketing/
+├── connectors/     shop systems: sample shop, Shopify
+├── migrations/     the tables
+├── web/            pages for readers and the administration
+├── segments.py     rules into SQL
+├── campaigns.py    newsletters and A/B tests
+├── flows.py        automated series
+├── queue.py        the last check before a mail leaves
+└── worker.py       runs everything in the background
+tests/
+docs/
+```
 
 ## Contributing
 

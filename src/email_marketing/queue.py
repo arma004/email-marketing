@@ -198,9 +198,7 @@ def _obstacle(connection: Connection, settings: Settings, message: dict[str, Any
     return ""
 
 
-def _send(
-    connection: Connection, settings: Settings, transport: Any, message: dict[str, Any], result: Result
-) -> None:
+def _send(connection: Connection, settings: Settings, transport: Any, message: dict[str, Any], result: Result) -> None:
     contact = row(connection, "SELECT * FROM contacts WHERE id = %s", message["contact_id"])
     obstacle = _obstacle(connection, settings, message, contact)
     if obstacle:

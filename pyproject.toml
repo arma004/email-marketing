@@ -16,8 +16,10 @@ dependencies = [
     "itsdangerous>=2.1",
     "jinja2>=3.1",
     "nh3>=0.2.17",
+    "dnspython>=2.6",
     "requests>=2.31",
     "tomli>=2; python_version < '3.11'",
+    "segno>=1.6",
     "waitress>=3",
     "tzdata; sys_platform == 'win32'",
 ]
@@ -29,7 +31,7 @@ email-marketing = "email_marketing.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-email_marketing = ["migrations/*.sql"]
+email_marketing = ["migrations/*.sql", "web/static/*", "web/templates/*/*.html"]
 
 [tool.ruff]
 line-length = 120

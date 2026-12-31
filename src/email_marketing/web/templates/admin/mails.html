@@ -1,0 +1,14 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ _("Mails") }}{% endblock %}
+{% block content %}
+<h1>{{ _("Mails") }}</h1>
+<p class="lead">{{ _("The content for campaigns and flows. One mail can hold several languages.") }}</p>
+{% if may("editor") %}<form method="post" class="row">{{ csrf() }}
+<label>{{ _("Name") }}<input name="name" required maxlength="191"></label>
+<label>{{ _("Kind") }}<select name="kind"><option value="blocks">{{ _("Blocks") }}</option><option value="html">{{ _("Own HTML") }}</option></select></label>
+<button>{{ _("Create mail") }}</button></form>{% endif %}
+{% if mails %}<table><thead><tr><th>{{ _("Name") }}</th><th>{{ _("Subject") }}</th><th>{{ _("Languages") }}</th><th>{{ _("Changed") }}</th><th></th></tr></thead><tbody>
+{% for m in mails %}<tr><td><a href="{{ url_for('admin.edit_mail', number=m.id) }}">{{ m.name }}</a>{% if m.notes %} <span class="tag warn">{{ _("Check") }}</span>{% endif %}</td><td>{{ m.subject }}</td><td>{{ m.languages|join(", ") }}</td><td>{{ time(m.updated_at) }}</td>
+<td class="actions">{% if may("editor") %}<form method="post" action="{{ url_for('admin.copy_mail', number=m.id) }}">{{ csrf() }}<button class="plain">{{ _("Copy") }}</button></form><form method="post" action="{{ url_for('admin.delete_mail', number=m.id) }}" data-ask="{{ _('Delete this mail?') }}">{{ csrf() }}<button class="plain">{{ _("Delete") }}</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="empty">{{ _("There are no mails yet. Ready-made flows bring their own.") }}</p>{% endif %}
+{% endblock %}

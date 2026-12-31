@@ -3,15 +3,22 @@
 from __future__ import annotations
 
 import argparse
+import logging
+import secrets
+import signal
 import sys
+import threading
+from collections.abc import Callable
 from contextlib import closing
 
 from pymysql.connections import Connection
 
-from email_marketing import __version__, connectors, contacts, database, sync
+from email_marketing import __version__, connectors, contacts, database, demo, sync, tokens, web, worker
 from email_marketing.connectors import Connector, ConnectorError
 from email_marketing.database import DatabaseError
 from email_marketing.settings import Settings, SettingsError, credential, load
+from email_marketing.web import auth
+from email_marketing.web.auth import AuthError
 
 
 def _connect(settings: Settings) -> Connection:
@@ -63,7 +70,64 @@ def sync_shop(settings: Settings, args: argparse.Namespace) -> int:
     return 0
 
 
-COMMANDS = {"check": check, "migrate": migrate, "sync": sync_shop, "stats": stats}
+def fill_demo(settings: Settings, args: argparse.Namespace) -> int:
+    """Invent campaigns, flows and results, only for the sample shop"""
+    if settings.connector.type != "sample":
+        raise demo.DemoError("The demo only works with the connector sample")
+    with closing(_connect(settings)) as connection:
+        print(f"OK  {demo.create(connection, settings)} invented mails")
+    return 0
+
+
+def secret(settings: Settings | None, args: argparse.Namespace) -> int:
+    """Print a new random value, for example for EMAIL_MARKETING_SECRET_KEY"""
+    print(secrets.token_urlsafe(48))
+    return 0
+
+
+def user(settings: Settings, args: argparse.Namespace) -> int:
+    """Invite a person to the administration, or reset a password"""
+    with closing(_connect(settings)) as connection:
+        token = auth.invite(connection, args.email, args.role)
+        connection.commit()
+    print("This link works once, within 48 hours:")
+    print(f"{args.url or settings.web.public_url}/admin/invitation/{token}")
+    return 0
+
+
+def run_worker(settings: Settings, args: argparse.Namespace) -> int:
+    """Read the shop, start flows and send what is due, until it is stopped"""
+    stop = threading.Event()
+    for name in ("SIGINT", "SIGTERM", "SIGBREAK"):
+        if hasattr(signal, name) and threading.current_thread() is threading.main_thread():
+            signal.signal(getattr(signal, name), lambda *_: stop.set())
+    # Checked now and not with the first mail
+    tokens.create("start", 1)
+    problems = worker.run(settings, credential("DATABASE_PASSWORD"), _connector(settings), stop, args.once)
+    for problem in problems:
+        print(f"!!  {problem}")
+    return 1 if problems else 0
+
+
+def run_web(settings: Settings, args: argparse.Namespace) -> int:
+    """Start the web pages"""
+    tokens.create("start", 1)
+    print(f"Listening on http://{settings.web.host}:{settings.web.port}")
+    web.serve(settings, credential("DATABASE_PASSWORD"), _connector(settings))
+    return 0
+
+
+COMMANDS: dict[str, Callable[..., int]] = {
+    "check": check,
+    "migrate": migrate,
+    "sync": sync_shop,
+    "stats": stats,
+    "demo": fill_demo,
+    "secret": secret,
+    "user": user,
+    "worker": run_worker,
+    "web": run_web,
+}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -74,9 +138,15 @@ def main(argv: list[str] | None = None) -> int:
     for name, function in COMMANDS.items():
         commands.add_parser(name, help=function.__doc__)
     commands.choices["sync"].add_argument("--full", action="store_true", help="read everything again")
+    commands.choices["user"].add_argument("email")
+    commands.choices["user"].add_argument("--role", choices=auth.ROLES, default="admin")
+    commands.choices["user"].add_argument("--url", help="address of the web pages, if it is not web.public_url")
+    commands.choices["worker"].add_argument("--once", action="store_true", help="do one round and stop")
     args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     try:
-        return COMMANDS[args.command](load(args.settings), args)
-    except (SettingsError, DatabaseError, ConnectorError) as error:
+        # A secret is needed before the settings are complete
+        return COMMANDS[args.command](None if args.command == "secret" else load(args.settings), args)
+    except (SettingsError, DatabaseError, ConnectorError, AuthError, demo.DemoError) as error:
         print(f"ERROR  {error}", file=sys.stderr)
         return 1

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ settings.shop.name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='public.css') }}">
+</head>
+<body>
+<main>
+<p class="shop">{% if settings.design.logo_url %}<img src="{{ settings.design.logo_url }}" alt="{{ settings.shop.name }}">{% else %}{{ settings.shop.name }}{% endif %}</p>
+{% block content %}{% endblock %}
+</main>
+<footer>{{ settings.sender.postal_address }}{% if settings.web.privacy_url %} · <a href="{{ settings.web.privacy_url }}">{{ t.privacy }}</a>{% endif %}</footer>
+</body>
+</html>

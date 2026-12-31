@@ -1,0 +1,7 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ _("Signup forms") }}{% endblock %}
+{% block content %}
+<h1>{{ _("Signup forms") }}</h1><p class="lead">{{ _("Every signup is confirmed by mail, and the wording is stored as a proof.") }}</p>
+{% if may("editor") %}<form method="post" class="row">{{ csrf() }}<label>{{ _("Name") }}<input name="name" required maxlength="191"></label><button>{{ _("Create form") }}</button></form>{% endif %}
+{% if forms %}<table><thead><tr><th>{{ _("Name") }}</th><th>{{ _("State") }}</th><th>{{ _("List") }}</th><th class="n">{{ _("Views") }}</th><th class="n">{{ _("Confirmed signups") }}</th></tr></thead><tbody>{% for f in forms %}<tr><td><a href="{{ url_for('admin.edit_form', number=f.id) }}">{{ f.name }}</a></td><td><span class="tag {{ 'live' if f.active }}">{{ _("active") if f.active else _("switched off") }}</span></td><td>{{ f.list or "–" }}</td><td class="n">{{ number(f.views) }}</td><td class="n">{{ number(f.signups) }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="empty">{{ _("There are no forms yet.") }}</p>{% endif %}
+{% endblock %}

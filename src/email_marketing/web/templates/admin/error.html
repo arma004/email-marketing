@@ -1,0 +1,7 @@
+{% extends "admin/plain.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block content %}
+<h1>{% if code == 403 %}{{ _("You may not do this") }}{% elif code == 404 %}{{ _("This page does not exist") }}{% elif code == 410 %}{{ _("This invitation is not valid any more") }}{% elif code == 401 %}{{ _("Please log in again") }}{% elif code == 413 %}{{ _("The file is too large") }}{% else %}{{ _("That did not work") }}{% endif %}</h1>
+<p>{% if code == 403 %}{{ _("Either your role does not allow it, or the page was open for too long. Then load it again.") }}{% elif code == 410 %}{{ _("Ask an administrator for a new one.") }}{% endif %}</p>
+<p><a href="{{ url_for('admin.dashboard') }}">{{ _("Back to the overview") }}</a></p>
+{% endblock %}

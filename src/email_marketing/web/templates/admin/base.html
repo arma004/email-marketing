@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% if user %}<meta name="csrf" content="{{ user.csrf }}">{% endif %}
+<title>{% block title %}{% endblock %} · {{ settings.shop.name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+{% macro item(endpoint, text) %}
+<a href="{{ url_for('admin.' ~ endpoint) }}"{% if request.endpoint in ['admin.' ~ endpoint] or request.endpoint and request.endpoint[6:] in varargs %} aria-current="page"{% endif %}>{{ text }}</a>
+{% endmacro %}
+<a class="skip" href="#content">{{ _("Skip to the content") }}</a>
+<header>
+<p class="brand">{{ settings.shop.name }}</p>
+<button type="button" class="menu" aria-expanded="false" aria-controls="navigation">{{ _("Menu") }}</button>
+<nav id="navigation">
+{{ item("dashboard", _("Overview")) }}
+{{ item("campaign_list", _("Campaigns"), "campaign") }}
+{{ item("flow_list", _("Flows"), "edit_flow") }}
+{{ item("mail_list", _("Mails"), "edit_mail") }}
+{{ item("contact_list", _("Contacts"), "contact") }}
+{{ item("segment_list", _("Segments and lists"), "edit_segment") }}
+{{ item("form_list", _("Signup forms"), "edit_form") }}
+{{ item("coupon_list", _("Coupons")) }}
+{{ item("settings_page", _("Settings"), "invite_user") }}
+</nav>
+<div class="person">
+<a href="{{ url_for('admin.account') }}"{% if request.endpoint == 'admin.account' %} aria-current="page"{% endif %}>{{ user.email }}</a>
+<form method="post" action="{{ url_for('admin.logout') }}">{{ csrf() }}<button class="plain">{{ _("Log out") }}</button></form>
+</div>
+</header>
+<main id="content">
+{% if settings.sending.test_mode %}<p class="strip">{{ _("Test mode: mails only go to the test recipients.") }}</p>{% endif %}
+{% for kind, text in get_flashed_messages(with_categories=true) %}<p class="notice {{ kind }}" role="{{ 'alert' if kind == 'bad' else 'status' }}">{{ text }}</p>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+<script type="application/json" id="words">{{ script_words|tojson }}</script>
+<script src="{{ url_for('static', filename='admin.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

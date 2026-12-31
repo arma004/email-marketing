@@ -148,7 +148,9 @@ class MailTest(unittest.TestCase):
 
     def test_preheader_is_hidden_from_the_text(self):
         content = {"subject": "x", "preheader": "Peek", "blocks": [{"type": "text", "text": "Body"}]}
-        result = render.render("blocks", content, "en", VALUES, replace(LOOK, design=Design(logo_url="https://a/l.png")))
+        result = render.render(
+            "blocks", content, "en", VALUES, replace(LOOK, design=Design(logo_url="https://a/l.png"))
+        )
         self.assertIn("Peek", result.html)
         self.assertNotIn("Peek", result.text)
         self.assertTrue(result.text.startswith("Body"), result.text)

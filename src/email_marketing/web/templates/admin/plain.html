@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} · {{ settings.shop.name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body class="alone">
+<main>
+<p class="brand">{{ settings.shop.name }}</p>
+{% for kind, text in get_flashed_messages(with_categories=true) %}<p class="notice {{ kind }}" role="{{ 'alert' if kind == 'bad' else 'status' }}">{{ text }}</p>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -50,9 +50,7 @@ class SyncTest(DatabaseTest):
         self.sync(shop, full=True)
         first, second, full = shop.since
         self.assertIsNone(first)
-        self.assertAlmostEqual(
-            second, datetime.now(timezone.utc) - sync.OVERLAP, delta=timedelta(minutes=1)
-        )
+        self.assertAlmostEqual(second, datetime.now(timezone.utc) - sync.OVERLAP, delta=timedelta(minutes=1))
         self.assertIsNone(full)
 
     def test_an_order_is_not_a_consent(self):

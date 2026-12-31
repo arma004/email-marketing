@@ -1,0 +1,18 @@
+{% extends "public/base.html" %}
+{% block content %}
+<h1>{{ words.title }}</h1>
+{% if state == "done" %}
+<p class="good" role="status">{{ words.done }}</p>
+{% else %}
+{% if words.text %}<p>{{ words.text }}</p>{% endif %}
+{% if state %}<p class="bad" role="alert">{{ words[state] }}</p>{% endif %}
+<form method="post">
+<input type="hidden" name="language" value="{{ lang }}">
+{% if options.ask_first_name %}<label>{{ words.first_name }}<input name="first_name" maxlength="100" autocomplete="given-name"></label>{% endif %}
+<label>{{ words.email }}<input type="email" name="email" required maxlength="254" autocomplete="email"></label>
+<div class="away" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<label class="check"><input type="checkbox" name="consent" value="1" required><span>{{ words.consent }}{% if settings.web.privacy_url %} <a href="{{ settings.web.privacy_url }}">{{ words.privacy }}</a>{% endif %}</span></label>
+<button>{{ words.button }}</button>
+</form>
+{% endif %}
+{% endblock %}
