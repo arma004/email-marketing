@@ -157,7 +157,7 @@ def _mailable(require_double_opt_in: bool) -> str:
     confirmed = " AND c.double_opt_in = 1" if require_double_opt_in else ""
     return (
         f"c.consent_state = 'subscribed'{confirmed} AND NOT EXISTS"
-        " (SELECT 1 FROM suppressions s WHERE s.email_hash = SHA2(c.email, 256))"
+        " (SELECT 1 FROM suppressions s WHERE s.email_hash = CONVERT(SHA2(c.email, 256) USING ascii) COLLATE ascii_bin)"
     )
 
 
