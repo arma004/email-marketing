@@ -33,6 +33,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Templates bring their own pictures, old campaigns get a quiet place in the archive, and segments and flows wait switched off until you have looked at them. What could not be translated is written on the box (#30, #31)
 - A checklist for moving day, including the way back (#32)
 
+### Fixed
+
+- A locksmith went through every door: codes of the second factor really work only once, cookies insist on encryption, oversized parcels are refused at the gate, and pictures never run into a limit (#42)
+
 ### Changed
 
 - No favourites any more: the plan now fits any online shop, and Shopify is simply the first guest at the table (#24)
