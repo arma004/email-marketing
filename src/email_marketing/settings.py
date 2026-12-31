@@ -80,10 +80,17 @@ class Database:
 
 
 @dataclass(frozen=True)
+class Connector:
+    type: str
+    options: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
 class Settings:
     shop: Shop
     sender: Sender
     database: Database
+    connector: Connector
     design: Design = field(default_factory=Design)
     sending: Sending = field(default_factory=Sending)
     consent: Consent = field(default_factory=Consent)

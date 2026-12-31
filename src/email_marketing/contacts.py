@@ -146,10 +146,20 @@ def suppress(connection: Connection, email: str, reason: str) -> None:
         )
 
 
-def is_suppressed(connection: Connection, email: str) -> bool:
+def _suppression(connection: Connection, email: str) -> str | None:
     with connection.cursor() as cursor:
-        cursor.execute("SELECT 1 FROM suppressions WHERE email_hash = %s", (email_hash(email),))
-        return cursor.fetchone() is not None
+        cursor.execute("SELECT reason FROM suppressions WHERE email_hash = %s", (email_hash(email),))
+        row = cursor.fetchone()
+    return row["reason"] if row else None
+
+
+def is_suppressed(connection: Connection, email: str) -> bool:
+    return _suppression(connection, email) is not None
+
+
+def is_erased(connection: Connection, email: str) -> bool:
+    """Whether the person asked for deletion. An import must not create such a contact again."""
+    return _suppression(connection, email) == "deleted"
 
 
 def _mailable(require_double_opt_in: bool) -> str:

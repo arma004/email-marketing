@@ -34,8 +34,11 @@ Then create the tables and check everything:
 ```sh
 email-marketing migrate
 email-marketing check
+email-marketing sync
 email-marketing stats
 ```
+
+`sync` copies customers, orders, products and checkouts from the shop. With the example settings this is an invented shop with 50 customers. Later runs only read what changed, `sync --full` reads everything again.
 
 ## Settings
 

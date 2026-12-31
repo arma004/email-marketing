@@ -36,7 +36,6 @@ class MigrationTest(DatabaseTest):
         other = connect()
         self.addCleanup(other.close)
         with other.cursor() as cursor:
-            cursor.execute("SELECT GET_LOCK(%s, 0)", (database._LOCK,))
-        with self.connection.cursor() as cursor:
-            cursor.execute("SELECT GET_LOCK(%s, 0) AS locked", (database._LOCK,))
-            self.assertEqual(cursor.fetchone()["locked"], 0)
+            cursor.execute("SELECT GET_LOCK(CONCAT(DATABASE(), '.migrate'), 0)")
+        with self.assertRaisesRegex(database.DatabaseError, "Already running"):
+            database.migrate(self.connection)
