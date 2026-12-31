@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 import requests
 
 from email_marketing import pictures
+from email_marketing.importers.base import ImportFailed
 
 BASE = "https://a.klaviyo.com"
 REVISION = "2026-10-15"
@@ -25,7 +26,7 @@ _PICTURE_HOSTS = re.compile(r"([a-z0-9-]+\.)*(klaviyo\.com|klaviyocdn\.com|cloud
 log = logging.getLogger(__name__)
 
 
-class KlaviyoError(Exception):
+class KlaviyoError(ImportFailed):
     """Klaviyo refused a request or did not answer."""
 
 

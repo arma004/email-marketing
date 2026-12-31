@@ -6,7 +6,7 @@ from typing import Any
 
 from email_marketing import contacts, countries
 from email_marketing.database import execute, insert, now, row, rows, to_utc
-from email_marketing.klaviyo.base import SOURCE, Job, moment
+from email_marketing.importers.klaviyo.base import SOURCE, Job, moment
 
 REASONS = {
     "HARD_BOUNCE": "hard_bounce",
@@ -24,7 +24,7 @@ def import_people(job: Job) -> None:
     for page in job.client.pages("/api/profiles", parameters):
         for profile in page["data"]:
             seen.add(profile["id"])
-            report.count("people", "profiles in Klaviyo")
+            report.count("people", "profiles in the old tool")
             details = profile["attributes"]
             marketing = _marketing(details)
             try:
@@ -108,7 +108,7 @@ def _consent(job: Job, contact: int, email: str, marketing: dict[str, Any]) -> N
             SOURCE,
             moment(marketing.get("consent_timestamp")),
             bool(marketing.get("double_optin")),
-            f"Klaviyo: {method}"[:1000] if method else None,
+            f"Import: {method}"[:1000] if method else None,
         )
         if not marketing.get("double_optin"):
             report.count("people", "subscribed without a confirmation by mail (single opt-in)")
@@ -137,14 +137,14 @@ def _compare(job: Job, seen: set[str], subscribed: int) -> None:
         " AND l.source = 'klaviyo' WHERE "
     )
     report = job.report
-    report.count("people", "may be mailed according to Klaviyo", subscribed)
+    report.count("people", "may be mailed according to the old tool", subscribed)
     without = job.value(here + contacts.mailable_condition(False))
     report.count("people", "of them may be mailed here", job.value(here + contacts.mailable_condition(double)))
     if without != subscribed:
         report.remark(
             "people",
-            f"Klaviyo allows {subscribed} contacts, here {without} are subscribed and not blocked. Reasons can be a"
-            " later withdrawal in the shop or here, or two profiles with the same address.",
+            f"The old tool allows {subscribed} contacts, here {without} are subscribed and not blocked. Reasons can be"
+            " a later withdrawal in the shop or here, or two profiles with the same address.",
         )
     if double and (single := without - job.value(here + contacts.mailable_condition(True))):
         report.remark(
@@ -154,7 +154,9 @@ def _compare(job: Job, seen: set[str], subscribed: int) -> None:
         )
     gone = len(set(job.contacts()) - seen)
     if gone:
-        report.remark("people", f"{gone} contacts from an earlier import do not exist in Klaviyo any more. They stay.")
+        report.remark(
+            "people", f"{gone} contacts from an earlier import do not exist in the old tool any more. They stay."
+        )
 
 
 def import_lists(job: Job) -> None:
@@ -185,7 +187,8 @@ def import_lists(job: Job) -> None:
         job.report.count("lists", "memberships", here)
         if there != here:
             job.report.remark(
-                "lists", f"{name}: {there} members in Klaviyo, {here} here. The others have no usable mail address."
+                "lists",
+                f"{name}: {there} members in the old tool, {here} here. The others have no usable mail address.",
             )
         _left(job, known[entry["id"]], members, before)
         job.commit()

@@ -13,7 +13,7 @@
 | `email-marketing stats` | Counts contacts |
 | `email-marketing secret` | Prints a random value for `.env` |
 | `email-marketing demo` | Invents results for the sample shop |
-| `email-marketing import-klaviyo [--dry-run] [--only] [--export]` | Copies a Klaviyo account, see [guide](klaviyo.md) |
+| `email-marketing import SOURCE [--dry-run] [--only] [--export]` | Copies everything out of a previous tool, see [guide](moving.md) |
 
 `--settings <path>` before the command chooses another settings file.
 

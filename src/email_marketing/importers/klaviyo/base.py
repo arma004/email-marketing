@@ -12,7 +12,7 @@ from pymysql.connections import Connection
 
 from email_marketing.database import row, rows
 from email_marketing.events import KNOWN
-from email_marketing.klaviyo.api import Client
+from email_marketing.importers.klaviyo.api import Client
 from email_marketing.settings import Settings
 
 SOURCE = "klaviyo"
@@ -40,7 +40,7 @@ def event_name(metric: str) -> str:
 def plain_name(metric: str) -> str:
     """A name that other programs can report as well, see docs/api.md."""
     name = re.sub(r"[^a-z0-9]+", "_", metric.lower()).strip("_")[:50]
-    return f"{name}_klaviyo" if name in KNOWN or not name else name
+    return f"{name}_imported" if name in KNOWN or not name else name
 
 
 @dataclass

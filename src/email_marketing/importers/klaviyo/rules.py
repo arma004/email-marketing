@@ -11,7 +11,7 @@ import re
 from typing import Any
 
 from email_marketing import countries
-from email_marketing.klaviyo.base import MAIL_METRICS, SHOP_METRICS, SIGNUP_METRICS, Job, event_name
+from email_marketing.importers.klaviyo.base import MAIL_METRICS, SHOP_METRICS, SIGNUP_METRICS, Job, event_name
 
 NOBODY = {"type": "field", "field": "email", "operator": "unknown"}
 _NUMBERS = {
@@ -145,7 +145,7 @@ class Translator:
             if name in SHOP_METRICS:
                 raise Untranslatable("this detail has another name in the data of the shop")
             if name in MAIL_METRICS:
-                self.problems.append(f"{name} with {rule['property']} only finds mails that Klaviyo sent.")
+                self.problems.append(f"{name} with {rule['property']} only finds mails that the old tool sent.")
         return rule
 
     def _profile_marketing_consent(self, condition: dict[str, Any]) -> list[dict[str, Any]]:
@@ -180,7 +180,7 @@ class Translator:
         percent = condition.get("percentage")
         if type(percent) is not int or not 1 <= percent <= 100:
             raise Untranslatable("unknown percentage")
-        self.problems.append("The random part contains other people than in Klaviyo.")
+        self.problems.append("The random part contains other people than in the old tool.")
         return {"type": "sample", "percent": percent}
 
     # Pieces

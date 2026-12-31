@@ -9,9 +9,9 @@ from urllib.parse import urlsplit
 
 from email_marketing import mails, pictures
 from email_marketing.database import insert, to_utc
-from email_marketing.klaviyo.api import KlaviyoError
-from email_marketing.klaviyo.base import SOURCE, Job, moment
-from email_marketing.klaviyo.templates import translate
+from email_marketing.importers.klaviyo.api import KlaviyoError
+from email_marketing.importers.klaviyo.base import SOURCE, Job, moment
+from email_marketing.importers.klaviyo.templates import translate
 from email_marketing.render import RenderError
 
 _PICTURE = re.compile(
@@ -33,7 +33,9 @@ class Mails:
         for entry in self.job.client.all("/api/templates", {"page[size]": 10}):
             self.templates[entry["id"]] = entry["attributes"]
             name = str(entry["attributes"].get("name") or entry["id"])
-            self.create(f"template:{entry['id']}", name, name, "", entry["id"], ["Klaviyo stores no subject here."])
+            self.create(
+                f"template:{entry['id']}", name, name, "", entry["id"], ["The old tool stores no subject here."]
+            )
             self.job.commit()
 
     def template(self, number: str | None) -> dict[str, Any] | None:
@@ -68,7 +70,7 @@ class Mails:
         if not source and template.get("text"):
             source = f"<p>{html.escape(template['text'])}</p>".replace("\n", "<br>\n")
         if not source:
-            notes.append("Klaviyo delivered no content for this mail.")
+            notes.append("The old tool delivered no content for this mail.")
             source = "<p></p>"
         parts = {"subject": subject, "preheader": preheader, "html": source, "text": template.get("text") or ""}
         translated = {part: translate(text) for part, text in parts.items()}
@@ -82,7 +84,7 @@ class Mails:
             content["subject"] = name
             notes.append("The subject was empty.")
         if any("klaviyo" in (urlsplit(link).hostname or "") for link in _LINK.findall(content["html"])):
-            notes.append("A link leads to Klaviyo.")
+            notes.append("A link leads to the old tool.")
         data = {self.job.settings.shop.default_language: content}
         try:
             mails.build(self.job.connection, self.job.settings, "html", data, mails.SAMPLE_CONTACT)

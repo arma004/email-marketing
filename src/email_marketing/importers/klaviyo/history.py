@@ -8,7 +8,7 @@ from typing import Any
 
 from email_marketing import events
 from email_marketing.database import execute, row, to_utc
-from email_marketing.klaviyo.base import SHOP_METRICS, SOURCE, Job, event_name, moment, plain_name
+from email_marketing.importers.klaviyo.base import SHOP_METRICS, SOURCE, Job, event_name, moment, plain_name
 
 _PRIVATE = re.compile(r"(^|[ _$])ip($|[ _])|address|phone|token|passw|session", re.I)
 # An event can arrive late, with an earlier time. Reading a day twice changes nothing.
@@ -23,8 +23,8 @@ def import_events(job: Job) -> None:
     if any(name in SHOP_METRICS for name in metrics.values()):
         job.report.remark(
             "events",
-            "Orders and checkouts of Klaviyo are saved as placed_order and checkout_started_klaviyo. Segments and flows"
-            " use the data of the shop, so run a full synchronisation of the shop as well.",
+            "Orders and checkouts of the old tool are saved as placed_order and checkout_started_imported. Segments"
+            " and flows use the data of the shop, so run a full synchronisation of the shop as well.",
         )
     parameters: dict[str, Any] = {"include": "metric", "page[size]": 1000, "sort": "datetime"}
     if job.dry_run:

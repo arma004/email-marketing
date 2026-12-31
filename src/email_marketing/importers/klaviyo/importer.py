@@ -7,12 +7,12 @@ from collections.abc import Callable, Iterable
 from pymysql.connections import Connection
 
 from email_marketing import database
-from email_marketing.klaviyo.api import Client
-from email_marketing.klaviyo.automation import import_flows, import_segments
-from email_marketing.klaviyo.base import Job, Report
-from email_marketing.klaviyo.content import Mails, import_campaigns
-from email_marketing.klaviyo.history import import_events
-from email_marketing.klaviyo.people import import_lists, import_people
+from email_marketing.importers.klaviyo.api import Client
+from email_marketing.importers.klaviyo.automation import import_flows, import_segments
+from email_marketing.importers.klaviyo.base import Job, Report
+from email_marketing.importers.klaviyo.content import Mails, import_campaigns
+from email_marketing.importers.klaviyo.history import import_events
+from email_marketing.importers.klaviyo.people import import_lists, import_people
 from email_marketing.settings import Settings
 
 # Later parts refer to earlier ones, for example a flow to a list
