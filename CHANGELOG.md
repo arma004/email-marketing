@@ -32,6 +32,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The moving van has arrived: contacts with their consent, everyone who ever said no, lists and years of history. It counts the boxes on both sides and admits when one is missing (#28, #29)
 - Templates bring their own pictures, old campaigns get a quiet place in the archive, and segments and flows wait switched off until you have looked at them. What could not be translated is written on the box (#30, #31)
 - A checklist for moving day, including the way back (#32)
+- A security policy with a private mailbox for whispers about locks that do not quite close (#46)
 
 ### Fixed
 
