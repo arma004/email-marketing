@@ -13,7 +13,24 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.13"]
+        include:
+          - python-version: "3.10"
+            mariadb-version: "10.4"
+          - python-version: "3.13"
+            mariadb-version: "11.4"
+    services:
+      mariadb:
+        image: mariadb:${{ matrix.mariadb-version }}
+        env:
+          MARIADB_ROOT_PASSWORD: only-for-this-test-run
+          MARIADB_DATABASE: email_marketing_test
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -ponly-for-this-test-run || mariadb-admin ping -h 127.0.0.1 -ponly-for-this-test-run"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      TEST_DATABASE_NAME: email_marketing_test
+      TEST_DATABASE_PASSWORD: only-for-this-test-run
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

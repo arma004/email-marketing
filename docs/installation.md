@@ -1,11 +1,11 @@
 # Installation
 
-> The tool is being built. So far it checks its settings, it does not send mail.
+> The tool is being built. So far it creates its database, it does not send mail.
 
 ## Requirements
 
 - Python 3.10 or newer
-- Later also a MariaDB database
+- MariaDB 10.4 or newer
 
 ## Steps
 
@@ -21,8 +21,20 @@ cp .env.example .env
 
 Adapt `settings.toml` to your shop and put the password of the database user into `.env`. Git ignores both files.
 
+Create the database and its user, as an administrator of MariaDB:
+
+```sql
+CREATE DATABASE email_marketing CHARACTER SET utf8mb4;
+CREATE USER 'email_marketing'@'localhost' IDENTIFIED BY 'a long random password';
+GRANT ALL PRIVILEGES ON email_marketing.* TO 'email_marketing'@'localhost';
+```
+
+Then create the tables and check everything:
+
 ```sh
+email-marketing migrate
 email-marketing check
+email-marketing stats
 ```
 
 ## Settings
@@ -37,4 +49,10 @@ Passwords and keys are read from the environment or from `.env` next to `setting
 pip install ruff
 ruff check .
 python -m unittest discover -s tests
+```
+
+Tests that need a database are skipped until you name one. **All its tables are deleted**, so the name has to end in `_test`:
+
+```sh
+export TEST_DATABASE_NAME=email_marketing_test TEST_DATABASE_USER=root TEST_DATABASE_PASSWORD=...
 ```

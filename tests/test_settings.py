@@ -110,7 +110,7 @@ class FileTest(unittest.TestCase):
         self.file.write_text("[shop", encoding="utf-8")
         self.assertIn("not valid TOML", self.run_cli("check")[2])
 
-    def test_missing_password(self):
+    def test_check_needs_the_password(self):
         shutil.copy(ROOT / "settings.example.toml", self.file)
         self.assertIn("EMAIL_MARKETING_DATABASE_PASSWORD", self.run_cli("check")[2])
 
