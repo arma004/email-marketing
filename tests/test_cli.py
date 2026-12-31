@@ -32,7 +32,7 @@ class CommandTest(DatabaseTest):
             password = {"EMAIL_MARKETING_DATABASE_PASSWORD": os.environ.get("TEST_DATABASE_PASSWORD", "")}
             with mock.patch.dict(os.environ, password):
                 self.assertEqual(self.run_cli("check")[0], 1)
-                self.assertEqual(self.run_cli("migrate"), (0, "OK  001_base.sql\n"))
+                self.assertEqual(self.run_cli("migrate"), (0, "OK  001_base.sql\nOK  002_marketing.sql\n"))
                 self.assertEqual(self.run_cli("migrate"), (0, "OK  Nothing to do\n"))
                 self.assertEqual(self.run_cli("check")[0], 0)
                 self.assertIn("customers       50 saved", self.run_cli("sync")[1])

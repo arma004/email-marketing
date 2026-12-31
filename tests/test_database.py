@@ -21,8 +21,8 @@ class MigrationTest(DatabaseTest):
     migrated = False
 
     def test_empty_database(self):
-        self.assertEqual(database.pending(self.connection), ["001_base.sql"])
-        self.assertEqual(database.migrate(self.connection), ["001_base.sql"])
+        self.assertEqual(database.pending(self.connection), ["001_base.sql", "002_marketing.sql"])
+        self.assertEqual(database.migrate(self.connection), ["001_base.sql", "002_marketing.sql"])
         self.assertEqual(database.pending(self.connection), [])
         self.assertEqual(database.migrate(self.connection), [])
 
@@ -30,7 +30,7 @@ class MigrationTest(DatabaseTest):
         first = database._statements(database._migrations()[1][1])[0]
         with self.connection.cursor() as cursor:
             cursor.execute(first)
-        self.assertEqual(database.migrate(self.connection), ["001_base.sql"])
+        self.assertEqual(database.migrate(self.connection), ["001_base.sql", "002_marketing.sql"])
 
     def test_only_one_at_a_time(self):
         other = connect()

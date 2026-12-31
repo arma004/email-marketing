@@ -7,12 +7,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from pymysql.connections import Connection
 
-from email_marketing.database import now, to_utc
+from email_marketing import events
+from email_marketing.database import execute, now, row, to_utc
 from email_marketing.settings import is_address
 
 PENDING, SUBSCRIBED, UNSUBSCRIBED = "pending", "subscribed", "unsubscribed"
@@ -141,7 +142,9 @@ def suppress(connection: Connection, email: str, reason: str) -> None:
     """Blocks an address for good. Only a hash is stored, so it still works after the contact is deleted."""
     with connection.cursor() as cursor:
         cursor.execute(
-            "INSERT INTO suppressions (email_hash, reason) VALUES (%s, %s) ON DUPLICATE KEY UPDATE reason = reason",
+            "INSERT INTO suppressions (email_hash, reason) VALUES (%s, %s)"
+            # Only a withdrawal can be lifted again, so a more serious reason replaces it
+            " ON DUPLICATE KEY UPDATE reason = IF(reason = 'unsubscribed', VALUES(reason), reason)",
             (email_hash(email), reason),
         )
 
@@ -162,7 +165,54 @@ def is_erased(connection: Connection, email: str) -> bool:
     return _suppression(connection, email) == "deleted"
 
 
-def _mailable(require_double_opt_in: bool) -> str:
+def is_undeliverable(connection: Connection, email: str) -> bool:
+    """Not even the mail that confirms a signup may go to these addresses."""
+    return _suppression(connection, email) not in (None, "unsubscribed", "deleted")
+
+
+def allow_again(connection: Connection, email: str) -> None:
+    """Lifts a block that the person asked for. Only after they confirmed a new signup by mail."""
+    execute(
+        connection,
+        "DELETE FROM suppressions WHERE email_hash = %s AND reason IN ('unsubscribed', 'deleted')",
+        email_hash(email),
+    )
+
+
+def withdraw(connection: Connection, contact_id: int, source: str) -> None:
+    """The contact does not want any more marketing mail. Takes effect at once, for every future mail."""
+    contact = row(connection, "SELECT email FROM contacts WHERE id = %s", contact_id)
+    if contact is None:
+        return
+    record_consent(connection, contact_id, UNSUBSCRIBED, source, datetime.now(timezone.utc))
+    suppress(connection, contact["email"], "unsubscribed")
+    execute(
+        connection,
+        "UPDATE messages SET state = 'skipped', detail = 'no consent'"
+        " WHERE contact_id = %s AND state = 'queued' AND kind IN ('campaign', 'flow')",
+        contact_id,
+    )
+    execute(
+        connection,
+        "UPDATE flow_runs SET state = 'left', reason = 'unsubscribed', finished_at = %s"
+        " WHERE contact_id = %s AND state = 'active'",
+        now(),
+        contact_id,
+    )
+    write_back(connection, contact_id)
+
+
+def write_back(connection: Connection, contact_id: int) -> None:
+    """Remembers that the shop has to learn about the new consent."""
+    execute(
+        connection,
+        "INSERT INTO consent_outbox (contact_id) VALUES (%s)"
+        " ON DUPLICATE KEY UPDATE attempts = 0, next_at = UTC_TIMESTAMP()",
+        contact_id,
+    )
+
+
+def mailable_condition(require_double_opt_in: bool) -> str:
     """The one rule for who may receive marketing mail, as an SQL condition for contacts c."""
     confirmed = " AND c.double_opt_in = 1" if require_double_opt_in else ""
     return (
@@ -174,7 +224,7 @@ def _mailable(require_double_opt_in: bool) -> str:
 def may_receive_marketing(connection: Connection, contact_id: int, require_double_opt_in: bool) -> bool:
     with connection.cursor() as cursor:
         cursor.execute(
-            f"SELECT 1 FROM contacts c WHERE c.id = %s AND {_mailable(require_double_opt_in)}", (contact_id,)
+            f"SELECT 1 FROM contacts c WHERE c.id = %s AND {mailable_condition(require_double_opt_in)}", (contact_id,)
         )
         return cursor.fetchone() is not None
 
@@ -186,9 +236,40 @@ def counts(connection: Connection, require_double_opt_in: bool) -> dict[str, int
             "SELECT COUNT(*) AS contacts, COALESCE(SUM(consent_state = 'subscribed'), 0) AS subscribed,"
             " COALESCE(SUM(consent_state = 'subscribed' AND double_opt_in = 1), 0) AS confirmed,"
             " COALESCE(SUM(consent_state = 'unsubscribed'), 0) AS unsubscribed,"
-            f" COALESCE(SUM({_mailable(require_double_opt_in)}), 0) AS mailable FROM contacts c"
+            f" COALESCE(SUM({mailable_condition(require_double_opt_in)}), 0) AS mailable FROM contacts c"
         )
         result = {name: int(value) for name, value in cursor.fetchone().items()}
         cursor.execute("SELECT COUNT(*) AS number FROM suppressions")
         result["suppressed"] = cursor.fetchone()["number"]
     return result
+
+
+# Lists
+
+
+def join(connection: Connection, list_id: int, contact_id: int, joined_at: datetime | None = None) -> bool:
+    """Adds a contact to a list. This says nothing about consent."""
+    moment = to_utc(joined_at) or now()
+    added = execute(
+        connection,
+        "INSERT INTO list_members (list_id, contact_id, joined_at) VALUES (%s, %s, %s)"
+        " ON DUPLICATE KEY UPDATE list_members.list_id = list_members.list_id",
+        list_id,
+        contact_id,
+        moment,
+    )
+    if added == 1:
+        events.record(
+            connection,
+            contact_id,
+            "list_joined",
+            "lists",
+            f"{list_id}:{contact_id}:{moment:%Y%m%d%H%M%S}",
+            moment.replace(tzinfo=timezone.utc),
+            {"list_id": list_id},
+        )
+    return added == 1
+
+
+def leave(connection: Connection, list_id: int, contact_id: int) -> None:
+    execute(connection, "DELETE FROM list_members WHERE list_id = %s AND contact_id = %s", list_id, contact_id)

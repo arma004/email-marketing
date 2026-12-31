@@ -18,3 +18,5 @@ __pycache__/
 
 # settings of an installation
 settings.toml
+/outbox/
+/media/

@@ -13,6 +13,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Contacts have a home, and the bouncer at the door knows the rules: no consent, no mail. Whoever says goodbye stays gone, even if an old list claims otherwise (#3)
 - One plug for every shop: connectors translate whatever a shop system speaks. An invented shop with 50 very patient customers is included for trying things out (#26)
 - Shopify is the first guest at the table: customers, orders, products and forgotten carts come along, read-only and with good manners when the kitchen is busy (#4)
+- Mails now build themselves from blocks, speak the language of the reader and always carry an unsubscribe link. A sandbox keeps nosy templates where they belong (#10)
+- A send queue with a very good memory: no mail goes out twice, consent is checked one last time at the door, and after a crash it would rather stay silent than repeat itself (#9)
+- Bounces and spam complaints from Amazon SES, Brevo, Mailgun and Postmark now close the door for good, and too many of them pull the emergency brake (#11)
+- Segments: describe a group of people with rules instead of SQL. Six proven ones are included (#12)
+- Campaigns leave now or later, can be cancelled halfway and refuse to go to more people than you agreed to (#13)
+- Two subject lines, one winner: A/B tests that also admit when the difference was just luck (#22)
+- Flows wait, split, branch and send while you sleep. Orders, refunds and abandoned checkouts can start them (#15, #16)
+- Ready-made flows for the welcome, the forgotten cart, the first order, the long silence and the birthday, in English and German (#17, #18, #19)
+- Orders find their way back to the mail that was clicked before them, refunds deducted (#21)
+- People can take their data home or have it deleted, and old data tidies itself away every night (#7)
 
 ### Changed
 
