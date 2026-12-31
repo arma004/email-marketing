@@ -47,4 +47,4 @@ class DatabaseTest(unittest.TestCase):
     def rows(self, sql, *values):
         with self.connection.cursor() as cursor:
             cursor.execute(sql, values)
-            return cursor.fetchall()
+            return list(cursor.fetchall())
