@@ -42,4 +42,4 @@ This repository is public and holds the general tool only. Settings, texts and f
 
 ## License
 
-[Not chosen yet](https://github.com/arma004/email-marketing/issues/2).
+[MIT](LICENSE)

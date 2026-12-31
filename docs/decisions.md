@@ -16,10 +16,11 @@
 
 **Moving means switching, not running both.** Contacts and suppressions are imported from Klaviyo first and again right before the switch. Imported flows start as drafts, so nobody gets the same mail from both systems.
 
+**MIT license.** Anyone may use, change and sell the tool, as long as the copyright notice stays.
+
 ## Open
 
 | Question | Issue |
 |---|---|
-| Which license? | [#2](https://github.com/arma004/email-marketing/issues/2) |
 | Which delivery provider? | [#8](https://github.com/arma004/email-marketing/issues/8) |
 | Is open tracking used at all? It needs consent and is unreliable, because some mail programs open every mail themselves. | [#20](https://github.com/arma004/email-marketing/issues/20) |
