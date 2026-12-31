@@ -10,7 +10,6 @@ import secrets
 from collections import OrderedDict
 from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
@@ -26,6 +25,7 @@ from email_marketing import (
     flows,
     health,
     mails,
+    pictures,
     presets,
     privacy,
     queue,
@@ -44,13 +44,13 @@ from email_marketing.tokens import TokenError
 from email_marketing.web import RateLimit, auth, db, visitor
 from email_marketing.web.auth import AuthError
 from email_marketing.web.german import GERMAN
+from email_marketing.web.remarks import in_german
 
 pages = Blueprint("admin", __name__)
 
 COOKIE = "admin_session"
 OPEN = {"admin.login", "admin.do_login", "admin.invitation", "admin.accept_invitation"}
 PER_PAGE = 50
-PICTURES = {b"\x89PNG\r\n\x1a\n": "png", b"\xff\xd8\xff": "jpg", b"GIF87a": "gif", b"GIF89a": "gif"}
 PREVIEW_POLICY = (
     "default-src 'none'; img-src https: http: data: 'self'; style-src 'unsafe-inline'; frame-ancestors 'self'; sandbox"
 )
@@ -113,6 +113,7 @@ def tools() -> dict[str, Any]:
         "money": show_money,
         "user": g.get("user"),
         "lang": g.get("lang", "en"),
+        "remark": lambda text: in_german(text) if g.lang == "de" else text,
         "may": lambda role: bool(g.get("user")) and auth.ROLES.index(g.user["role"]) >= auth.ROLES.index(role),
         "script_words": GERMAN if g.get("lang") == "de" else {},
         "settings": g.settings,
@@ -463,6 +464,18 @@ def copy_mail(number: int) -> Any:
     return done(tr("Copied."), "admin.edit_mail", number=copy)
 
 
+@pages.post("/checked/<table>/<int:number>")
+def checked(table: str, number: int) -> Any:
+    """Somebody looked at the remarks of an import."""
+    page = {"mails": "admin.edit_mail", "segments": "admin.edit_segment", "flows": "admin.edit_flow"}.get(table)
+    if page is None:
+        abort(404)
+    entry = get(table, number)
+    execute(db(), f"UPDATE {table} SET notes = NULL WHERE id = %s", number)
+    note("import checked", entry["name"])
+    return done(tr("Saved."), page, number=number)
+
+
 @pages.post("/mails/<int:number>/delete")
 def delete_mail(number: int) -> Any:
     mail = get("mails", number)
@@ -504,15 +517,9 @@ def test_mail(number: int) -> Any:
 def upload() -> Any:
     file = request.files.get("file")
     content = file.read() if file else b""
-    kind = next((kind for start, kind in PICTURES.items() if content.startswith(start)), None)
-    if content[:4] == b"RIFF" and content[8:12] == b"WEBP":
-        kind = "webp"
-    if kind is None:
+    name = pictures.save(content)
+    if name is None:
         return {"problem": tr("Only PNG, JPG, GIF and WebP pictures are possible.")}, 400
-    # A new name, so that nothing of the original name gets into a path or a mail
-    name = f"{secrets.token_hex(16)}.{kind}"
-    Path("media").mkdir(exist_ok=True)
-    Path("media", name).write_bytes(content)
     return {"url": f"{g.settings.web.public_url}/media/{name}"}
 
 
@@ -676,6 +683,7 @@ def campaign(number: int) -> str:
             campaign=entry,
             mails=names,
             report=reports.campaign(db(), number),
+            old=reports.archive(db(), entry) if entry["state"] == "archived" else None,
             groups=_groups(audience),
         )
     ready, problem = 0, ""

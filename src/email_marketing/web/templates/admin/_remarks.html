@@ -1,0 +1,4 @@
+{% macro remarks(table, entry) %}{% if entry.notes %}
+<details class="notice warn" open><summary>{{ _("Imported. Please check these points:") }}</summary><p class="lines">{{ remark(entry.notes) }}</p>
+{% if may("editor") %}<form method="post" action="{{ url_for('admin.checked', table=table, number=entry.id) }}" data-ask="{{ _('Remove these remarks? They cannot be shown again.') }}">{{ csrf() }}<button class="second">{{ _("Everything is checked") }}</button></form>{% endif %}
+</details>{% endif %}{% endmacro %}

@@ -11,6 +11,7 @@ Self-hosted email marketing for any online shop: contacts, segments, campaigns a
 | [📬 Sending](docs/sending.md) | The way of a mail, limits and safety |
 | [✉️ Mail providers](docs/providers.md) | Settings and bounce reports |
 | [🔒 Privacy and security](docs/privacy.md) | What is stored, for how long, and how it is protected |
+| [🚚 Move from Klaviyo](docs/klaviyo.md) | Import and checklist for the switch |
 | [🔌 Connectors](docs/connectors.md) | How a shop system is attached |
 | [⌨️ API and commands](docs/api.md) | Command line, events from other programs, monitoring |
 | [🗄️ Database](docs/database.md) | Tables, and the rule for who may be mailed |
@@ -60,6 +61,7 @@ Python with Flask, Jinja and Waitress, MariaDB, plain HTML and JavaScript. Shopi
 ```
 src/email_marketing/
 ├── connectors/     shop systems: sample shop, Shopify
+├── klaviyo/        import of an existing account
 ├── migrations/     the tables
 ├── web/            pages for readers and the administration
 ├── segments.py     rules into SQL

@@ -28,7 +28,7 @@ from email_marketing import (
 )
 from email_marketing.connectors import sample, shopify
 from email_marketing.database import execute, insert, row
-from email_marketing.web import RateLimit, admin, auth, public
+from email_marketing.web import RateLimit, admin, auth, public, remarks
 from email_marketing.web.german import GERMAN
 
 SOURCE = Path(email_marketing.__file__).parent
@@ -508,8 +508,8 @@ class AdminTest(WebTest):
         for content, code in ((b"<svg onload=alert(1)>", 400), (b"\x89PNG\r\n\x1a\n123", 200)):
             with (
                 self.subTest(content),
-                mock.patch.object(admin.Path, "write_bytes"),
-                mock.patch.object(admin.Path, "mkdir"),
+                mock.patch.object(admin.pictures.Path, "write_bytes"),
+                mock.patch.object(admin.pictures.Path, "mkdir"),
             ):
                 file = {"file": (io.BytesIO(content), "../../evil.html")}
                 answer = self.client.post("/admin/upload", data=file, headers=token)
@@ -558,6 +558,29 @@ class DemoTest(ToolTest):
 
 class TranslationTest(ToolTest):
     migrated = False
+
+    def test_remarks_of_an_import(self):
+        def text(node):
+            """The text of an f-string, with x for every value."""
+            if isinstance(node, ast.JoinedStr):
+                return "".join(part.value if isinstance(part, ast.Constant) else "x" for part in node.values)
+            return node.value if isinstance(node, ast.Constant) else None
+
+        found = 0
+        for file in (SOURCE / "klaviyo").glob("*.py"):
+            for node in ast.walk(ast.parse(file.read_text(encoding="utf-8"))):
+                if not isinstance(node, ast.Call) or not node.args or text(node.args[0]) is None:
+                    continue
+                function = ast.unparse(node.func)
+                if function == "Untranslatable":
+                    self.assertIn(text(node.args[0]), remarks.REASONS)
+                elif function.endswith(("problems.append", "notes.append")):
+                    line = text(node.args[0]).replace("A picture x:", "A picture is on another server:")
+                    self.assertNotEqual(remarks.in_german(line), line)
+                    found += 1
+        self.assertGreater(found, 25)
+        line = "Nobody fulfils this condition until you replace it: a (b) c (unknown metric)"
+        self.assertTrue(remarks.in_german(line).endswith("ersetzt: a (b) c (unbekanntes Ereignis)"))
 
     def test_everything_is_translated(self):
         used = set()

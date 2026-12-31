@@ -7,7 +7,8 @@ What the tool does on its own, and what stays your job. This is a description of
 - A signup needs a ticked box and a click in a confirmation mail. Wording, time and source are stored in `consent_log`.
 - Opening an unsubscribe or confirmation page changes nothing, because security programs open links on their own. Only
   the button does. Mail programs can use the one-click unsubscribe of RFC 8058.
-- Who unsubscribed stays unsubscribed, also if an import claims otherwise. Only a new confirmed signup lifts it.
+- Who unsubscribed stays unsubscribed, also if an import claims otherwise. Only a later signup
+  lifts it.
 
 ## Data
 
