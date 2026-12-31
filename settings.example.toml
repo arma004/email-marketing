@@ -34,7 +34,8 @@ max_per_contact_and_week = 3
 require_double_opt_in = true
 
 [connector]
-# The shop system. "sample" is an invented shop, for trying the tool out
+# The shop system: "sample" is an invented shop for trying the tool out, "shopify" a real one.
+# The options of each one are described in docs/connectors.md
 type = "sample"
 
 [connector.options]
