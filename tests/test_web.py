@@ -253,7 +253,8 @@ class AdminTest(WebTest):
 
     def csrf(self):
         self.fresh()
-        return self.rows("SELECT csrf FROM sessions ORDER BY created_at DESC, seen_at DESC LIMIT 1")[0]["csrf"]
+        token = self.client.get_cookie("admin_session", path="/admin").value
+        return self.one("SELECT csrf FROM sessions WHERE token_hash = %s", hashlib.sha256(token.encode()).hexdigest())
 
     def api(self, method, path, data):
         answer = self.client.open(path, method=method, json=data, headers={"X-CSRF-Token": self.csrf()})
