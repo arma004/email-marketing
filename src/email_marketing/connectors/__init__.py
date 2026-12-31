@@ -16,6 +16,7 @@ from typing import Any
 # Name in settings.toml -> module. Modules are only loaded when they are used.
 CONNECTORS = {
     "sample": "email_marketing.connectors.sample",
+    "shopify": "email_marketing.connectors.shopify",
 }
 
 
