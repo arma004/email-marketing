@@ -84,7 +84,7 @@ def check_totp(secret: str, code: str, last_step: int | None = None) -> int | No
     code = code.replace(" ", "")
     current = int(time.time()) // 30
     for step in (current - 1, current, current + 1):
-        if (last_step is None or step > last_step) and hmac.compare_digest(totp(secret, step), code):
+        if (last_step is None or step > last_step) and hmac.compare_digest(totp(secret, step).encode(), code.encode()):
             return step
     return None
 
@@ -106,9 +106,15 @@ def login(connection: Connection, email: str, password: str, code: str) -> tuple
         except InvalidToken:
             return None, True
         step = check_totp(secret, code, user["totp_last_step"])
-        if step is None:
+        # Changes nothing if another request used the same code a moment ago
+        if step is None or not execute(
+            connection,
+            "UPDATE users SET totp_last_step = %s WHERE id = %s AND (totp_last_step IS NULL OR totp_last_step < %s)",
+            step,
+            user["id"],
+            step,
+        ):
             return None, True
-        execute(connection, "UPDATE users SET totp_last_step = %s WHERE id = %s", step, user["id"])
     return user, False
 
 

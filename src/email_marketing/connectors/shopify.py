@@ -203,7 +203,7 @@ class Shopify(Connector):
         if not secret:
             return False
         expected = base64.b64encode(hmac.new(secret.encode(), body, hashlib.sha256).digest()).decode()
-        return hmac.compare_digest(expected, headers.get("X-Shopify-Hmac-Sha256", ""))
+        return hmac.compare_digest(expected.encode(), headers.get("X-Shopify-Hmac-Sha256", "").encode())
 
     def products(self, since: datetime | None) -> Iterator[Product]:
         for node in self._pages(PRODUCTS, since):

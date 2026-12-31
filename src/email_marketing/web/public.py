@@ -48,8 +48,14 @@ def message_page(title: str, text: str = "", wanted: str | None = None) -> str:
     return page("message", wanted, title=title, text=text)
 
 
+# Large mail providers fetch pictures and unsubscribe for all of their readers from a few addresses
+UNLIMITED = {"public.media", "public.opened", "public.form_script", "public.unsubscribe"}
+
+
 @pages.before_request
 def slow_down() -> None:
+    if request.endpoint in UNLIMITED:
+        return
     limit = notices if request.endpoint in ("public.hook_mail", "public.api_event") else lookups
     if not limit.allow(visitor()):
         abort(429)

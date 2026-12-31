@@ -19,9 +19,7 @@ def import_events(job: Job) -> None:
     metrics, people = job.metrics, job.contacts()
     # Orders and checkouts come from the shop itself, under the names of this tool. The entries of
     # Klaviyo get other names, otherwise every order would count twice.
-    names = {
-        number: plain_name(name) if name in SHOP_METRICS else event_name(name) for number, name in metrics.items()
-    }
+    names = {number: plain_name(name) if name in SHOP_METRICS else event_name(name) for number, name in metrics.items()}
     if any(name in SHOP_METRICS for name in metrics.values()):
         job.report.remark(
             "events",
