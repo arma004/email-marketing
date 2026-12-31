@@ -23,6 +23,8 @@ CONTENT_POLICY = (
     " font-src 'self'; frame-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 )
 
+MAX_REQUEST = 6 * 1024 * 1024
+
 
 class RateLimit:
     """Counts calls per key in the memory. Enough, because the web server is a single process."""
@@ -47,10 +49,14 @@ class RateLimit:
             self._calls.pop(key, None)
 
 
+def secure_cookies() -> bool:
+    """Cookies only travel encrypted. The exception is a tunnel, where the address is http://localhost."""
+    return request.is_secure or request.host.split(":")[0] not in ("localhost", "127.0.0.1")
+
+
 class Messages(SecureCookieSessionInterface):
     def get_cookie_secure(self, app: Flask) -> bool:
-        # The administration may also be used through a tunnel, then the address is http://localhost
-        return request.is_secure
+        return secure_cookies()
 
 
 def db() -> Connection:
@@ -132,10 +138,11 @@ def serve(settings: Settings, password: str, connector: Connector) -> None:
     from waitress import serve as run
 
     app = create_app(settings, lambda: database.connect(settings.database, password), connector)
-    options: dict[str, Any] = {}
+    # The largest thing that anybody sends is a picture
+    options: dict[str, Any] = {"max_request_body_size": MAX_REQUEST, "max_request_header_size": 32 * 1024}
     if settings.web.behind_proxy:
         # Only a proxy on the same computer may say who the visitor is
-        options = {
+        options |= {
             "trusted_proxy": "127.0.0.1",
             "trusted_proxy_count": 1,
             "trusted_proxy_headers": {"x-forwarded-for", "x-forwarded-proto"},

@@ -54,6 +54,22 @@ class WebTest(ToolTest):
 
 
 class PublicTest(WebTest):
+    def test_pictures_and_withdrawals_have_no_limit(self):
+        contact = self.contact()
+        with mock.patch.object(public.lookups, "limit", 0):
+            self.assertEqual(self.client.get(f"/u/{self.link(contact)}").status_code, 429)
+            self.assertEqual(self.client.get(f"/media/{'0' * 32}.png").status_code, 404)
+            self.assertEqual(self.client.get("/o/wrong.gif").status_code, 200)
+            self.assertEqual(self.client.post(f"/u/{self.link(contact)}").status_code, 200)
+        self.fresh()
+        self.assertFalse(contacts.may_receive_marketing(self.connection, contact, True))
+
+    def test_large_requests_are_refused_early(self):
+        with mock.patch("waitress.serve") as run:
+            web.serve(settings(web={"behind_proxy": True}), "", sample.Sample())
+        self.assertLessEqual(run.call_args.kwargs["max_request_body_size"], 10 * 1024 * 1024)
+        self.assertEqual(run.call_args.kwargs["trusted_proxy"], "127.0.0.1")
+
     def link(self, contact, message=None):
         return tokens.create("contact", [contact, message])
 
@@ -307,6 +323,23 @@ class AdminTest(WebTest):
         # The same code does not work a second time
         self.assertEqual(self.login(code=auth.totp(secret, step)).status_code, 401)
         self.assertEqual(self.login(code=auth.totp(secret, step + 1)).status_code, 302)
+
+    def test_a_code_works_once_even_at_the_same_moment(self):
+        secret, step = auth.new_totp_secret(), int(time.time()) // 30
+        execute(self.connection, "UPDATE users SET totp_secret = %s", auth.lock_secret(secret))
+        # Another request has used the code after this one had read the user
+        with mock.patch.object(auth, "check_totp", return_value=step):
+            self.assertTrue(auth.login(self.connection, "boss@example.com", PASSWORD, "1")[0])
+            self.assertEqual(auth.login(self.connection, "boss@example.com", PASSWORD, "1"), (None, True))
+        self.assertIsNone(auth.check_totp(secret, "\u0661\u0662\xe9"))
+
+    def test_cookies_are_secure_outside_of_a_tunnel(self):
+        for base, expected in (("http://localhost:8025", False), ("http://mail.example.com", True)):
+            answer = self.client.post(
+                "/admin/login", base_url=base, data={"email": "boss@example.com", "password": PASSWORD}
+            )
+            self.assertEqual("Secure" in answer.headers["Set-Cookie"], expected, base)
+            self.assertIn("HttpOnly", answer.headers["Set-Cookie"])
 
     def test_totp_matches_the_standard(self):
         secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"

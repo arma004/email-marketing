@@ -41,7 +41,7 @@ from email_marketing.flows import FlowError
 from email_marketing.render import RenderError
 from email_marketing.segments import SegmentError
 from email_marketing.tokens import TokenError
-from email_marketing.web import RateLimit, auth, db, visitor
+from email_marketing.web import RateLimit, auth, db, secure_cookies, visitor
 from email_marketing.web.auth import AuthError
 from email_marketing.web.german import GERMAN
 from email_marketing.web.remarks import in_german
@@ -219,7 +219,7 @@ def _cookie(response: Response, token: str) -> Response:
     if token:
         response.set_cookie(
             COOKIE, token, max_age=int(auth.LONGEST.total_seconds()), httponly=True, samesite="Lax", path="/admin",
-            secure=request.is_secure,
+            secure=secure_cookies(),
         )  # fmt: skip
     else:
         response.delete_cookie(COOKIE, path="/admin")
