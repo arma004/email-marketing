@@ -215,9 +215,7 @@ class _Sql:
             )
         period = self.time("e.happened_at", rule)
         condition = self.compare(rule, ("at_least", 1))
-        return (
-            f"(SELECT COUNT(*) FROM events e WHERE e.contact_id = c.id AND e.type = %s{details}{period}) {condition}"
-        )
+        return f"(SELECT COUNT(*) FROM events e WHERE e.contact_id = c.id AND e.type = %s{details}{period}) {condition}"
 
     def _mail(self, rule: dict[str, Any]) -> str:
         if rule.get("action") not in MAIL_EVENTS:
@@ -231,7 +229,6 @@ class _Sql:
             raise SegmentError("The percentage is wrong")
         self.add(percent)
         return "CRC32(CONCAT('sample-', c.id)) MOD 100 < %s"
-
 
 
 RULES = {"field", "property", "created", "consent", "list", "orders", "event", "mail", "sample"}
@@ -266,9 +263,7 @@ def members(connection: Connection, definition: Any, require_double_opt_in: bool
     return rows(connection, f"SELECT c.* FROM contacts c WHERE {condition} ORDER BY c.id DESC LIMIT %s", *values, limit)
 
 
-def audience(
-    connection: Connection, data: dict[str, Any], require_double_opt_in: bool = True
-) -> tuple[str, list[Any]]:
+def audience(connection: Connection, data: dict[str, Any], require_double_opt_in: bool = True) -> tuple[str, list[Any]]:
     """The condition for the recipients of a campaign: in one of the included groups, in no excluded one."""
 
     def one(entry: Any) -> tuple[str, list[Any]]:
@@ -303,7 +298,7 @@ def _all(*rules: dict[str, Any]) -> dict[str, Any]:
 # Proven groups to start with. name and description are translated in the interface.
 PRESETS: dict[str, dict[str, Any]] = {
     "Engaged, 90 days": {
-        "description": "Signed up or clicked in the last 90 days. The safest group for a newsletter.",
+        "description": "Signed up, clicked or bought in the last 90 days. The safest group for a newsletter.",
         "definition": {
             "match": "any",
             "groups": [

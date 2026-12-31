@@ -49,6 +49,10 @@ How consent is taken over:
 
 An unknown state stops the import. Test orders are left out.
 
+Optional: webhooks make new orders and checkouts arrive within seconds. In the app, subscribe the topics `orders/create`, `orders/updated`, `checkouts/create`, `checkouts/update` and `customers/update` to `https://mail.example.com/hooks/shop`. They are signed with the client secret.
+
+With `sync.write_consent = true`, signups and withdrawals are written back to Shopify. This also needs the scope `write_customers`.
+
 ## Adding a shop system
 
 1. Create a module in `src/email_marketing/connectors` with a class that inherits from `Connector` and a function `create(options)`.

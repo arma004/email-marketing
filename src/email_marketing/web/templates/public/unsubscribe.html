@@ -1,0 +1,7 @@
+{% extends "public/base.html" %}
+{% block content %}
+<h1>{{ t.unsubscribe }}</h1>
+<p>{{ t.unsubscribe_page }}</p>
+<form method="post"><button>{{ t.unsubscribe_button }}</button></form>
+<p class="small"><a href="{{ url_for('public.preferences', token=token) }}">{{ t.preferences }}</a></p>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ segment.name }}{% endblock %}
+{% block content %}
+<div class="head"><label class="title"><span class="away">{{ _("Name") }}</span><input id="name" value="{{ segment.name }}" maxlength="191"></label><div class="buttons"><button type="button" id="save">{{ _("Save") }}</button></div></div>
+<p id="status" class="status" role="status"></p>
+{% if segment.notes %}<details class="notice warn" open><summary>{{ _("Imported. Please check these points:") }}</summary><p class="lines">{{ segment.notes }}</p></details>{% endif %}
+<p id="count" class="count" aria-live="polite"></p>
+<div id="rules"></div>
+<h2>{{ _("The newest contacts in this segment") }}</h2>
+{% if people %}<ul class="plainlist">{% for p in people %}<li><a href="{{ url_for('admin.contact', number=p.id) }}">{{ p.email }}</a></li>{% endfor %}</ul>{% else %}<p class="empty">{{ _("Nobody matches at the moment.") }}</p>{% endif %}
+<script type="application/json" id="data">{{ data|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='rules.js') }}"></script><script src="{{ url_for('static', filename='segment.js') }}"></script>{% endblock %}

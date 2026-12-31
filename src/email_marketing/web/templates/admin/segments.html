@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ _("Segments and lists") }}{% endblock %}
+{% block content %}
+<h1>{{ _("Segments") }}</h1>
+<p class="lead">{{ _("A segment follows rules and always holds exactly the contacts that match right now.") }}</p>
+{% if may("editor") %}<form method="post" action="{{ url_for('admin.create_segment') }}" class="row">{{ csrf() }}<label>{{ _("Name") }}<input name="name" required maxlength="191"></label><button>{{ _("Create segment") }}</button></form>{% endif %}
+{% if segments %}<table><thead><tr><th>{{ _("Name") }}</th><th class="n">{{ _("Contacts") }}</th><th class="n">{{ _("May be mailed") }}</th><th></th></tr></thead><tbody>
+{% for s in segments %}<tr><td><a href="{{ url_for('admin.edit_segment', number=s.id) }}">{{ s.name }}</a>{% if s.notes %} <span class="tag warn">{{ _("Check") }}</span>{% endif %}</td>
+{% if s.problem %}<td colspan="2" class="bad">{{ _(s.problem) }}</td>{% else %}<td class="n">{{ number(s.numbers.contacts) }}</td><td class="n">{{ number(s.numbers.mailable) }}</td>{% endif %}
+<td class="actions">{% if may("editor") %}<form method="post" action="{{ url_for('admin.delete_segment', number=s.id) }}" data-ask="{{ _('Delete this segment?') }}">{{ csrf() }}<button class="plain">{{ _("Delete") }}</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table>{% endif %}
+{% if ideas and may("editor") %}<h2>{{ _("Proven segments") }}</h2><ul class="cards">
+{% for name, preset in ideas.items() %}<li><h3>{{ _(name) }}</h3><p>{{ _(preset.description) }}</p><form method="post" action="{{ url_for('admin.create_segment') }}">{{ csrf() }}<input type="hidden" name="preset" value="{{ name }}"><button class="second">{{ _("Add") }}</button></form></li>{% endfor %}
+</ul>{% endif %}
+<h2>{{ _("Lists") }}</h2>
+<p class="lead">{{ _("A list only changes when somebody is added, for example by a signup form.") }}</p>
+{% if may("editor") %}<form method="post" action="{{ url_for('admin.create_list') }}" class="row">{{ csrf() }}<label>{{ _("Name") }}<input name="name" required maxlength="191"></label><button>{{ _("Create list") }}</button></form>{% endif %}
+{% if lists %}<table><thead><tr><th>{{ _("Name") }}</th><th class="n">{{ _("Contacts") }}</th><th></th></tr></thead><tbody>
+{% for l in lists %}<tr><td>{{ l.name }}</td><td class="n">{{ number(l.members) }}</td><td class="actions">{% if may("editor") %}<form method="post" action="{{ url_for('admin.delete_list', number=l.id) }}" data-ask="{{ _('Delete this list? The contacts stay.') }}">{{ csrf() }}<button class="plain">{{ _("Delete") }}</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table>{% endif %}
+{% endblock %}

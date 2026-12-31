@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ campaign.name }}{% endblock %}
+{% block content %}
+<div class="head"><h1>{{ campaign.name }} <span class="tag {{ campaign.state }}">{{ _(campaign.state) }}</span></h1>
+{% if may("editor") %}<div class="buttons">{% if campaign.state in ("scheduled", "sending") %}<form method="post" action="{{ url_for('admin.cancel_campaign', number=campaign.id) }}" data-ask="{{ _('Stop this campaign?') }}">{{ csrf() }}<button class="danger">{{ _("Stop") }}</button></form>{% endif %}<form method="post" action="{{ url_for('admin.copy_campaign', number=campaign.id) }}">{{ csrf() }}<button class="second">{{ _("Copy as a draft") }}</button></form></div>{% endif %}</div>
+<p class="lead">{{ time(campaign.started_at or campaign.scheduled_at) }} · {{ _("Send to") }}: {{ groups.include|join(", ") }}{% if groups.exclude %} · {{ _("But not to") }}: {{ groups.exclude|join(", ") }}{% endif %}</p>
+{% set t = report.total %}
+<dl class="numbers">
+<div><dt>{{ _("Sent") }}</dt><dd>{{ number(t.sent) }}</dd><dd class="more">{{ _("{number} waiting", number=number(t.waiting)) }}</dd></div>
+<div><dt>{{ _("Clicks") }}</dt><dd>{{ rate(t.clicks_rate) }}</dd><dd class="more">{{ _("{number} people", number=number(t.clicks)) }}</dd></div>
+<div><dt>{{ _("Revenue") }}</dt><dd>{{ money(t.revenue) }}</dd><dd class="more">{{ _("{number} orders", number=number(t.orders)) }}</dd></div>
+<div><dt>{{ _("Unsubscribed") }}</dt><dd>{{ rate(t.unsubscribed_rate) }}</dd><dd class="more">{{ _("{bounces} bounced, {complaints} reported as spam", bounces=number(t.bounces), complaints=number(t.complaints)) }}</dd></div>
+</dl>
+{% if report.variants|length > 1 %}<section><h2>{{ _("The two versions") }}</h2><table><thead><tr><th>{{ _("Version") }}</th><th class="n">{{ _("Sent") }}</th><th class="n">{{ _("Clicks") }}</th>{% if settings.tracking.opens %}<th class="n">{{ _("Opens") }}</th>{% endif %}<th class="n">{{ _("Revenue") }}</th></tr></thead><tbody>
+{% for key, v in report.variants.items() %}<tr><td>{{ key|upper }} · {{ mails.get(campaign.mail_id if key == "a" else campaign.mail_b_id, "") }}{% if campaign.ab_winner == key %} <span class="tag sent">{{ _("Winner") }}</span>{% endif %}</td><td class="n">{{ number(v.sent) }}</td><td class="n">{{ rate(v.clicks_rate) }}</td>{% if settings.tracking.opens %}<td class="n">{{ rate(v.opens_rate) }}</td>{% endif %}<td class="n">{{ money(v.revenue) }}</td></tr>{% endfor %}</tbody></table>
+{% if campaign.ab_winner %}<p>{% if campaign.ab_clear %}{{ _("The difference is larger than chance would explain.") }}{% else %}{{ _("The difference is small and may be chance. Do not learn too much from it.") }}{% endif %}</p>{% else %}<p>{{ _("The winner is not decided yet.") }}</p>{% endif %}</section>{% endif %}
+{% if report.links %}<section><h2>{{ _("Clicked links") }}</h2><table><thead><tr><th>{{ _("Address") }}</th><th class="n">{{ _("People") }}</th><th class="n">{{ _("Clicks") }}</th></tr></thead><tbody>{% for l in report.links %}<tr><td class="long">{{ l.url }}</td><td class="n">{{ number(l.people) }}</td><td class="n">{{ number(l.clicks) }}</td></tr>{% endfor %}</tbody></table></section>{% endif %}
+{% if report.reasons %}<section><h2>{{ _("Not sent") }}</h2><table><thead><tr><th>{{ _("Reason") }}</th><th class="n">{{ _("Contacts") }}</th></tr></thead><tbody>{% for r in report.reasons %}<tr><td>{{ _(r.detail or "") }}</td><td class="n">{{ number(r.number) }}</td></tr>{% endfor %}</tbody></table></section>{% endif %}
+{% endblock %}

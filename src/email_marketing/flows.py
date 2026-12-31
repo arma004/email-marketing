@@ -377,8 +377,7 @@ def _start(
         return 0
     last = row(
         connection,
-        "SELECT * FROM flow_runs WHERE flow_id = %s AND contact_id = %s"
-        " ORDER BY started_at DESC, id DESC LIMIT 1",
+        "SELECT * FROM flow_runs WHERE flow_id = %s AND contact_id = %s ORDER BY started_at DESC, id DESC LIMIT 1",
         flow["id"],
         contact_id,
     )
@@ -594,5 +593,3 @@ def wake(settings: Settings, step: dict[str, Any], moment: datetime) -> datetime
         while local.weekday() not in step["weekdays"]:
             local = datetime.combine(local.date() + timedelta(days=1), local.time(), zone)
     return local.astimezone(timezone.utc).replace(tzinfo=None)
-
-

@@ -1,0 +1,12 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ _("Your account") }}{% endblock %}
+{% block content %}
+<h1>{{ _("Your account") }}</h1>
+<section><form method="post" class="row">{{ csrf() }}<label>{{ _("Language") }}<select name="language"><option value="en"{% if lang == "en" %} selected{% endif %}>English</option><option value="de"{% if lang == "de" %} selected{% endif %}>Deutsch</option></select></label><button class="second">{{ _("Save") }}</button></form></section>
+<section><h2>{{ _("Second factor") }}</h2>
+{% if totp %}<p>{{ _("Scan this picture with an authenticator app and enter the code that it shows.") }}</p><img src="{{ totp.picture }}" alt="{{ _('Picture for the authenticator app') }}" width="200" height="200"><p>{{ _("Or type this key") }}: <code>{{ totp.secret }}</code></p>
+<form method="post" action="{{ url_for('admin.save_totp') }}" class="row">{{ csrf() }}<input type="hidden" name="sealed" value="{{ totp.sealed }}"><label>{{ _("Code") }}<input name="code" inputmode="numeric" required autocomplete="one-time-code"></label><button>{{ _("Switch on") }}</button></form>
+{% else %}<p>{% if user.has_totp %}{{ _("Switched on. Every login needs a code from your phone.") }}{% else %}{{ _("Protects your login even if somebody knows your password. Recommended.") }}{% endif %}</p>
+<form method="post" action="{{ url_for('admin.start_totp') }}" class="row">{{ csrf() }}<label>{{ _("Current password") }}<input type="password" name="current" required autocomplete="current-password"></label><button class="{{ 'danger' if user.has_totp }}">{{ _("Switch off") if user.has_totp else _("Set up") }}</button></form>{% endif %}</section>
+<section><h2>{{ _("Change password") }}</h2><form method="post" action="{{ url_for('admin.save_password') }}" class="stack">{{ csrf() }}<label>{{ _("Current password") }}<input type="password" name="current" required autocomplete="current-password"></label><label>{{ _("New password, at least 12 characters") }}<input type="password" name="password" minlength="12" required autocomplete="new-password"></label><label>{{ _("Repeat the password") }}<input type="password" name="again" minlength="12" required autocomplete="new-password"></label><button>{{ _("Change password") }}</button></form></section>
+{% endblock %}

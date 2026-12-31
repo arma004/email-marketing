@@ -1,0 +1,7 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ _("Coupons") }}{% endblock %}
+{% block content %}
+<h1>{{ _("Coupons") }}</h1><p class="lead">{{ _("Create single-use codes in your shop and paste them here. Every contact gets an own code from the pool.") }}</p>
+{% if pools %}<table><thead><tr><th>{{ _("Pool") }}</th><th>{{ _("In a mail") }}</th><th class="n">{{ _("Free") }}</th><th class="n">{{ _("Total") }}</th><th></th></tr></thead><tbody>{% for p in pools %}<tr><td>{{ p.pool }}</td><td><code>{{ "{{ coupon." ~ p.pool ~ " }}" }}</code></td><td class="n">{{ number(p.free) }}{% if p.free < 50 %} <span class="tag warn">{{ _("few") }}</span>{% endif %}</td><td class="n">{{ number(p.total) }}</td><td class="actions">{% if may("editor") %}<form method="post" action="{{ url_for('admin.delete_coupons', pool=p.pool) }}" data-ask="{{ _('Delete the unused codes of this pool?') }}">{{ csrf() }}<button class="plain">{{ _("Delete unused") }}</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if may("editor") %}<form method="post" class="stack">{{ csrf() }}<label>{{ _("Pool") }}<input name="pool" placeholder="WELCOME10" required maxlength="50"></label><label>{{ _("Codes, one per line") }}<textarea name="codes" rows="8" required></textarea></label><button>{{ _("Add codes") }}</button></form>{% endif %}
+{% endblock %}

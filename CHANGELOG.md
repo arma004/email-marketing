@@ -23,6 +23,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Ready-made flows for the welcome, the forgotten cart, the first order, the long silence and the birthday, in English and German (#17, #18, #19)
 - Orders find their way back to the mail that was clicked before them, refunds deducted (#21)
 - People can take their data home or have it deleted, and old data tidies itself away every night (#7)
+- Signup forms that ask twice before they believe you: popup or built into a page, always with a confirmation mail and a stored proof (#5)
+- Leaving takes one click, no questions, no guilt trip. Mail programs get their own exit button too (#6)
+- The control room is open: write mails with blocks and a live preview, build segments and flows, release campaigns, all in English or German, on a phone if you must (#14)
+- Clicks and goodbyes are counted, opens only if you insist. Robots that open every link are politely ignored (#20)
+- You pick the postman: any SMTP provider works, and four of them also report bounces (#8)
+- A guide for moving in, going live and keeping backups, plus a demo with three invented months of history (#27)
 
 ### Changed
 

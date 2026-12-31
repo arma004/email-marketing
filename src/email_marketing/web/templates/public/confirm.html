@@ -1,0 +1,7 @@
+{% extends "public/base.html" %}
+{% block content %}
+<h1>{{ t.confirm_heading }}</h1>
+<p>{{ t.confirm_page }}</p>
+<form method="post" id="confirm"><button>{{ t.confirm_button }}</button></form>
+<script src="{{ url_for('static', filename='confirm.js') }}"></script>
+{% endblock %}

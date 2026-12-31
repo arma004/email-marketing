@@ -1,0 +1,12 @@
+{% extends "admin/plain.html" %}
+{% block title %}{{ _("Choose a password") }}{% endblock %}
+{% block content %}
+<h1>{{ _("Choose a password") }}</h1>
+<p>{{ person.email }}</p>
+<form method="post" class="stack">
+<input type="email" class="away" autocomplete="username" value="{{ person.email }}" tabindex="-1" aria-hidden="true">
+<label>{{ _("New password, at least 12 characters") }}<input type="password" name="password" required minlength="12" autocomplete="new-password"></label>
+<label>{{ _("Repeat the password") }}<input type="password" name="again" required minlength="12" autocomplete="new-password"></label>
+<button>{{ _("Save") }}</button>
+</form>
+{% endblock %}
