@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from importlib import resources
+from typing import Any
 
 import pymysql
 from pymysql.connections import Connection
@@ -38,6 +40,50 @@ def connect(settings: Database, password: str) -> Connection:
         )
     except pymysql.err.OperationalError as error:
         raise DatabaseError(f"No connection to the database: {error.args[1]}") from None
+
+
+def rows(connection: Connection, sql: str, *values: Any) -> list[dict[str, Any]]:
+    with connection.cursor() as cursor:
+        cursor.execute(sql, values)
+        return list(cursor.fetchall())
+
+
+def row(connection: Connection, sql: str, *values: Any) -> dict[str, Any] | None:
+    with connection.cursor() as cursor:
+        cursor.execute(sql, values)
+        return cursor.fetchone()
+
+
+def execute(connection: Connection, sql: str, *values: Any) -> int:
+    """Runs a statement and returns the number of changed rows."""
+    with connection.cursor() as cursor:
+        return cursor.execute(sql, values)
+
+
+def insert(connection: Connection, table: str, **values: Any) -> int:
+    """Adds a row and returns its id. Dictionaries and lists are stored as JSON."""
+    with connection.cursor() as cursor:
+        cursor.execute(
+            f"INSERT INTO {table} ({', '.join(values)}) VALUES ({', '.join(['%s'] * len(values))})",
+            [to_json(value) if isinstance(value, (dict, list)) else value for value in values.values()],
+        )
+        return cursor.lastrowid
+
+
+def update(connection: Connection, table: str, number: int, **values: Any) -> int:
+    with connection.cursor() as cursor:
+        return cursor.execute(
+            f"UPDATE {table} SET {', '.join(f'{name} = %s' for name in values)} WHERE id = %s",
+            [to_json(value) if isinstance(value, (dict, list)) else value for value in values.values()] + [number],
+        )
+
+
+def to_json(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, default=str)
+
+
+def from_json(value: str | None) -> Any:
+    return json.loads(value) if value else {}
 
 
 def to_utc(moment: datetime | None) -> datetime | None:
@@ -102,7 +148,7 @@ def migrate(connection: Connection) -> list[str]:
         cursor.execute(
             "CREATE TABLE IF NOT EXISTS schema_migrations ("
             " version INT NOT NULL PRIMARY KEY, name VARCHAR(191) NOT NULL,"
-            " applied_at DATETIME NOT NULL DEFAULT UTC_TIMESTAMP()) ENGINE=InnoDB"
+            " applied_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP())) ENGINE=InnoDB"
         )
         missing = pending(connection)
         for version, (name, sql) in _migrations().items():

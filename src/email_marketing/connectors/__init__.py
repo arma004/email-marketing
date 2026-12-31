@@ -6,7 +6,7 @@ these classes. A new shop system needs one module with a create() function and a
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
@@ -127,6 +127,14 @@ class Connector:
 
     def events(self, since: datetime | None) -> Iterable[Event]:
         return ()
+
+    def write_consent(self, external_id: str, state: str, happened_at: datetime, double_opt_in: bool) -> bool:
+        """Saves a signup or a withdrawal in the shop. False means: try again later."""
+        return True
+
+    def verify_webhook(self, headers: Mapping[str, str], body: bytes) -> bool:
+        """Whether a notice really comes from the shop. A genuine one only starts the next sync earlier."""
+        return False
 
 
 def create(kind: str, options: dict[str, Any]) -> Connector:

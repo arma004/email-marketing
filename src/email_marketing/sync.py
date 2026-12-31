@@ -10,7 +10,7 @@ from typing import Any
 
 from pymysql.connections import Connection
 
-from email_marketing import contacts, database
+from email_marketing import contacts, database, events
 from email_marketing.connectors import Checkout, Connector, Customer, Event, Order, Product
 
 # Read a little more than needed, in case clocks differ or a change was still being saved
@@ -105,22 +105,29 @@ def save_customer(connection: Connection, source: str, customer: Customer) -> bo
     contacts.link(connection, source, customer.external_id, contact)
     if customer.consent:
         consent = customer.consent
-        contacts.record_consent(
+        changed = contacts.record_consent(
             connection, contact, consent.state, source, consent.happened_at, consent.double_opt_in
         )
+        if changed and consent.state == contacts.SUBSCRIBED:
+            # Signed up in the shop after unsubscribing here. The newer decision counts.
+            contacts.allow_again(connection, customer.email)
     if not customer.email_valid:
         contacts.suppress(connection, customer.email, "invalid")
     return True
 
 
 def save_order(connection: Connection, source: str, order: Order) -> bool:
+    contact = _contact(connection, order.email)
+    before = database.row(
+        connection, "SELECT refunded FROM orders WHERE source = %s AND external_id = %s", source, order.external_id
+    )
     number = _upsert(
         connection,
         "orders",
         {
             "source": source,
             "external_id": order.external_id,
-            "contact_id": _contact(connection, order.email),
+            "contact_id": contact,
             "number": order.number,
             "placed_at": database.to_utc(order.placed_at),
             "paid": order.paid,
@@ -140,6 +147,21 @@ def save_order(connection: Connection, source: str, order: Order) -> bool:
                 for i in order.items
             ],
         )
+    if contact and order.paid and not order.cancelled_at:
+        details = {
+            "order_id": number,
+            "number": order.number,
+            "total": str(order.total),
+            "currency": order.currency,
+            "products": ", ".join(item.title for item in order.items)[:1000],
+        }
+        events.record(
+            connection, contact, "order_placed", source, f"order:{order.external_id}", order.placed_at, details
+        )
+        if before and order.refunded > before["refunded"]:
+            details["refunded"] = str(order.refunded)
+            key = f"refund:{order.external_id}:{order.refunded}"
+            events.record(connection, contact, "order_refunded", source, key, None, details)
     return True
 
 
@@ -147,7 +169,7 @@ def save_checkout(connection: Connection, source: str, checkout: Checkout) -> bo
     contact = _contact(connection, checkout.email)
     if contact is None:
         return False
-    _upsert(
+    number = _upsert(
         connection,
         "checkouts",
         {
@@ -162,6 +184,15 @@ def save_checkout(connection: Connection, source: str, checkout: Checkout) -> bo
             "items": json.dumps([asdict(item) for item in checkout.items], default=str, ensure_ascii=False),
         },
     )
+    if not checkout.completed_at:
+        details = {
+            "checkout_id": number,
+            "total": str(checkout.total),
+            "currency": checkout.currency,
+            "products": ", ".join(item.title for item in checkout.items)[:1000],
+        }
+        key = f"checkout:{checkout.external_id}"
+        events.record(connection, contact, "checkout_started", source, key, checkout.started_at, details)
     return True
 
 
@@ -169,18 +200,7 @@ def save_event(connection: Connection, source: str, event: Event) -> bool:
     contact = _contact(connection, event.email)
     if contact is None:
         return False
-    _upsert(
-        connection,
-        "events",
-        {
-            "source": source,
-            "external_id": event.external_id,
-            "contact_id": contact,
-            "type": event.type,
-            "happened_at": database.to_utc(event.happened_at),
-            "properties": json.dumps(event.properties, default=str, ensure_ascii=False),
-        },
-    )
+    events.record(connection, contact, event.type, source, event.external_id, event.happened_at, event.properties)
     return True
 
 

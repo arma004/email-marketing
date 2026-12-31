@@ -1,12 +1,15 @@
-"""Shopify, read through the GraphQL Admin API. This connector never changes anything in the shop."""
+"""Shopify, read through the GraphQL Admin API. The only thing it can write is the consent of a customer."""
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import logging
 import os
 import re
 import time
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any
@@ -79,6 +82,11 @@ CHECKOUTS = f"""query Checkouts($after: String, $filter: String, $items: String)
 }}"""
 
 
+WRITE_CONSENT = """mutation WriteConsent($input: CustomerEmailMarketingConsentUpdateInput!) {
+  customerEmailMarketingConsentUpdate(input: $input) { userErrors { field message } }
+}"""
+
+
 class Shopify(Connector):
     def __init__(self, domain: str, api_version: str = API_VERSION, session: requests.Session | None = None) -> None:
         self._base = f"https://{domain}/admin"
@@ -110,7 +118,7 @@ class Shopify(Connector):
         return token
 
     def _post(self, url: str, **content: Any) -> requests.Response:
-        """Sends a request and repeats it while Shopify is busy. Only used for reading."""
+        """Sends a request and repeats it while Shopify is busy. Only for requests that may run twice."""
         for attempt in range(ATTEMPTS):
             wait = 2.0**attempt
             try:
@@ -173,6 +181,29 @@ class Shopify(Connector):
 
     def ping(self) -> str:
         return self._query("{ shop { name } }")["shop"]["name"]
+
+    def write_consent(self, external_id: str, state: str, happened_at: datetime, double_opt_in: bool) -> bool:
+        if state not in ("subscribed", "unsubscribed"):
+            return True
+        consent = {
+            "marketingState": state.upper(),
+            "marketingOptInLevel": "CONFIRMED_OPT_IN" if double_opt_in else "SINGLE_OPT_IN",
+            "consentUpdatedAt": happened_at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        customer = external_id if external_id.startswith("gid://") else f"gid://shopify/Customer/{external_id}"
+        answer = self._query(WRITE_CONSENT, input={"customerId": customer, "emailMarketingConsent": consent})
+        errors = answer["customerEmailMarketingConsentUpdate"]["userErrors"]
+        if errors:
+            # The message can contain the address, so only the field is logged
+            log.warning("Shopify did not save a consent: %s", errors[0].get("field"))
+        return not errors
+
+    def verify_webhook(self, headers: Mapping[str, str], body: bytes) -> bool:
+        secret = os.environ.get(ENV_PREFIX + "SHOPIFY_CLIENT_SECRET", "")
+        if not secret:
+            return False
+        expected = base64.b64encode(hmac.new(secret.encode(), body, hashlib.sha256).digest()).decode()
+        return hmac.compare_digest(expected, headers.get("X-Shopify-Hmac-Sha256", ""))
 
     def products(self, since: datetime | None) -> Iterator[Product]:
         for node in self._pages(PRODUCTS, since):

@@ -11,8 +11,8 @@ CREATE TABLE IF NOT EXISTS contacts (
     consent_state ENUM('pending', 'subscribed', 'unsubscribed') NULL,
     consent_at DATETIME NULL,
     double_opt_in BOOLEAN NOT NULL DEFAULT 0,
-    created_at DATETIME NOT NULL DEFAULT UTC_TIMESTAMP(),
-    updated_at DATETIME NOT NULL DEFAULT UTC_TIMESTAMP(),
+    created_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
+    updated_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
     UNIQUE KEY contact_email (email),
     KEY contact_consent (consent_state, double_opt_in)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS consent_log (
     source VARCHAR(100) NOT NULL,
     wording TEXT NULL,
     happened_at DATETIME NULL,
-    recorded_at DATETIME NOT NULL DEFAULT UTC_TIMESTAMP(),
+    recorded_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
     KEY consent_contact (contact_id, source, state),
     CONSTRAINT consent_contact FOREIGN KEY (contact_id) REFERENCES contacts (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS consent_log (
 CREATE TABLE IF NOT EXISTS suppressions (
     email_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
     reason ENUM('unsubscribed', 'hard_bounce', 'complaint', 'invalid', 'deleted', 'manual') NOT NULL,
-    created_at DATETIME NOT NULL DEFAULT UTC_TIMESTAMP()
+    created_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP())
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS products (
@@ -70,8 +70,12 @@ CREATE TABLE IF NOT EXISTS orders (
     total DECIMAL(12, 2) NOT NULL,
     refunded DECIMAL(12, 2) NOT NULL DEFAULT 0,
     currency CHAR(3) NOT NULL,
+    attribution_checked BOOLEAN NOT NULL DEFAULT 0,
+    message_id BIGINT UNSIGNED NULL,
     UNIQUE KEY order_source (source, external_id),
     KEY order_contact (contact_id, placed_at),
+    KEY order_attribution (attribution_checked, placed_at),
+    KEY order_message (message_id),
     CONSTRAINT order_contact FOREIGN KEY (contact_id) REFERENCES contacts (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -103,34 +107,70 @@ CREATE TABLE IF NOT EXISTS checkouts (
     CONSTRAINT checkout_contact FOREIGN KEY (contact_id) REFERENCES contacts (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS events (
+CREATE TABLE IF NOT EXISTS mail_versions (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    source VARCHAR(50) NOT NULL,
-    external_id VARCHAR(191) NOT NULL,
-    contact_id BIGINT UNSIGNED NOT NULL,
-    type VARCHAR(100) NOT NULL,
-    happened_at DATETIME NOT NULL,
-    imported BOOLEAN NOT NULL DEFAULT 0,
-    properties JSON NULL,
-    UNIQUE KEY event_source (source, external_id),
-    KEY event_contact (contact_id, type, happened_at),
-    CONSTRAINT event_contact FOREIGN KEY (contact_id) REFERENCES contacts (id) ON DELETE CASCADE
+    mail_id BIGINT UNSIGNED NULL,
+    content_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    kind ENUM('blocks', 'html') NOT NULL,
+    content JSON NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
+    UNIQUE KEY version_content (content_hash)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS messages (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     contact_id BIGINT UNSIGNED NOT NULL,
     mail_key VARCHAR(191) NOT NULL,
+    kind ENUM('campaign', 'flow', 'confirmation', 'test') NOT NULL,
+    campaign_id BIGINT UNSIGNED NULL,
+    flow_id BIGINT UNSIGNED NULL,
+    step_id VARCHAR(50) NULL,
+    variant CHAR(1) NULL,
+    version_id BIGINT UNSIGNED NOT NULL,
+    language VARCHAR(20) NULL,
+    context JSON NULL,
+    ignore_limit BOOLEAN NOT NULL DEFAULT 0,
     state ENUM('queued', 'sending', 'sent', 'failed', 'unclear', 'skipped') NOT NULL DEFAULT 'queued',
-    detail TEXT NULL,
-    provider_id VARCHAR(191) NULL,
-    created_at DATETIME NOT NULL DEFAULT UTC_TIMESTAMP(),
-    due_at DATETIME NOT NULL DEFAULT UTC_TIMESTAMP(),
+    detail VARCHAR(500) NULL,
+    attempts INT NOT NULL DEFAULT 0,
+    message_ref VARCHAR(191) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    provider_id VARCHAR(191) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    created_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
+    due_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
     sent_at DATETIME NULL,
+    bounced_at DATETIME NULL,
+    complained_at DATETIME NULL,
+    unsubscribed_at DATETIME NULL,
+    opened_at DATETIME NULL,
+    clicked_at DATETIME NULL,
     UNIQUE KEY message_once (contact_id, mail_key),
     KEY message_due (state, due_at),
+    KEY message_sent (sent_at),
+    KEY message_campaign (campaign_id, variant, state),
+    KEY message_flow (flow_id, step_id, state),
+    KEY message_ref (message_ref),
     KEY message_provider (provider_id),
-    CONSTRAINT message_contact FOREIGN KEY (contact_id) REFERENCES contacts (id) ON DELETE CASCADE
+    CONSTRAINT message_contact FOREIGN KEY (contact_id) REFERENCES contacts (id) ON DELETE CASCADE,
+    CONSTRAINT message_version FOREIGN KEY (version_id) REFERENCES mail_versions (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS events (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    source VARCHAR(50) NOT NULL,
+    external_id VARCHAR(191) NOT NULL,
+    contact_id BIGINT UNSIGNED NOT NULL,
+    message_id BIGINT UNSIGNED NULL,
+    type VARCHAR(100) NOT NULL,
+    happened_at DATETIME NOT NULL,
+    recorded_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
+    imported BOOLEAN NOT NULL DEFAULT 0,
+    properties JSON NULL,
+    UNIQUE KEY event_source (source, external_id),
+    KEY event_contact (contact_id, type, happened_at),
+    KEY event_type (type, happened_at),
+    KEY event_message (message_id),
+    CONSTRAINT event_contact FOREIGN KEY (contact_id) REFERENCES contacts (id) ON DELETE CASCADE,
+    CONSTRAINT event_message FOREIGN KEY (message_id) REFERENCES messages (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS sync_state (

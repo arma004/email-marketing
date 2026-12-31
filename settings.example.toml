@@ -28,6 +28,49 @@ test_recipients = ["me@example.com"]
 max_per_hour = 200
 max_per_day = 1000
 max_per_contact_and_week = 3
+# Automatic mails only leave between these times, in the time zone of the shop
+window_start = "08:00"
+window_end = "21:00"
+
+[mail]
+# "file" writes every mail into a folder instead of sending it, "smtp" uses a delivery provider
+transport = "file"
+folder = "outbox"
+# host = "smtp.example.com"
+# port = 587
+# security = "starttls"
+# username = "..."
+# provider = "ses"
+
+[web]
+# The address under which subscribers reach the tool: unsubscribe, preferences, signup, clicks
+public_url = "http://localhost:8025"
+host = "127.0.0.1"
+port = 8025
+# true if a web server such as Caddy or nginx stands in front of the tool
+behind_proxy = false
+# Pages that may use the signup forms, besides shop.url
+allowed_origins = []
+privacy_url = "https://shop.example.com/privacy"
+
+[tracking]
+clicks = true
+# Opens are unreliable, and measuring them needs the consent of the reader
+opens = false
+utm = true
+# An order counts for the last mail that was clicked within this time before it
+attribution_days = 5
+
+[sync]
+every_minutes = 10
+# true: signups and withdrawals are also written back to the shop
+write_consent = false
+
+[privacy]
+# Signups that were never confirmed are deleted after this time
+delete_unconfirmed_days = 30
+# Clicks, opens and other events are deleted after this time
+delete_history_days = 1095
 
 [consent]
 # true: only contacts who confirmed their signup by mail may receive marketing mail

@@ -21,6 +21,7 @@ else:
 
 ENV_PREFIX = "EMAIL_MARKETING_"
 _ADDRESS = re.compile(r"[^@\s<>,;]+@[^@\s<>,;]+\.[^@\s<>,;]+")
+_TIME = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
 _COLOR = re.compile(r"#[0-9a-fA-F]{6}")
 
 
@@ -64,6 +65,49 @@ class Sending:
     max_per_hour: int = 200
     max_per_day: int = 1000
     max_per_contact_and_week: int = 3
+    window_start: str = "08:00"
+    window_end: str = "21:00"
+
+
+@dataclass(frozen=True)
+class Mail:
+    transport: str = "file"
+    host: str = ""
+    port: int = 587
+    security: str = "starttls"
+    username: str = ""
+    provider: str = "none"
+    folder: str = "outbox"
+
+
+@dataclass(frozen=True)
+class Web:
+    public_url: str = "http://localhost:8025"
+    host: str = "127.0.0.1"
+    port: int = 8025
+    behind_proxy: bool = False
+    allowed_origins: list[str] = field(default_factory=list)
+    privacy_url: str = ""
+
+
+@dataclass(frozen=True)
+class Tracking:
+    clicks: bool = True
+    opens: bool = False
+    utm: bool = True
+    attribution_days: int = 5
+
+
+@dataclass(frozen=True)
+class Sync:
+    every_minutes: int = 10
+    write_consent: bool = False
+
+
+@dataclass(frozen=True)
+class Privacy:
+    delete_unconfirmed_days: int = 30
+    delete_history_days: int = 1095
 
 
 @dataclass(frozen=True)
@@ -94,6 +138,11 @@ class Settings:
     design: Design = field(default_factory=Design)
     sending: Sending = field(default_factory=Sending)
     consent: Consent = field(default_factory=Consent)
+    mail: Mail = field(default_factory=Mail)
+    web: Web = field(default_factory=Web)
+    tracking: Tracking = field(default_factory=Tracking)
+    sync: Sync = field(default_factory=Sync)
+    privacy: Privacy = field(default_factory=Privacy)
 
 
 def load(path: str | Path = "settings.toml") -> Settings:
@@ -188,8 +237,48 @@ def _check(settings: Settings) -> None:
             raise SettingsError(f"sending.{name} has to be at least 1")
     if sending.max_per_hour > sending.max_per_day:
         raise SettingsError("sending.max_per_hour must not be higher than sending.max_per_day")
-    if not 1 <= settings.database.port <= 65535:
-        raise SettingsError("database.port has to be between 1 and 65535")
+    for path, port in (
+        ("database.port", settings.database.port),
+        ("mail.port", settings.mail.port),
+        ("web.port", settings.web.port),
+    ):
+        if not 1 <= port <= 65535:
+            raise SettingsError(f"{path} has to be between 1 and 65535")
+    if not (_TIME.fullmatch(sending.window_start) and _TIME.fullmatch(sending.window_end)):
+        raise SettingsError("sending.window_start and sending.window_end have to look like 08:00")
+    if sending.window_start >= sending.window_end:
+        raise SettingsError("sending.window_start has to be earlier than sending.window_end")
+    _check_mail_and_web(settings)
+
+
+def _check_mail_and_web(settings: Settings) -> None:
+    mail, web = settings.mail, settings.web
+    for path, value, allowed in (
+        ("mail.transport", mail.transport, ("file", "smtp")),
+        ("mail.security", mail.security, ("starttls", "tls")),
+        ("mail.provider", mail.provider, ("none", "brevo", "mailgun", "postmark", "ses")),
+    ):
+        if value not in allowed:
+            raise SettingsError(f"{path} has to be one of: {', '.join(allowed)}")
+    if mail.transport == "smtp" and not mail.host:
+        raise SettingsError("mail.host is missing")
+    local = re.match(r"http://(localhost|127\.0\.0\.1)(:\d+)?$", web.public_url)
+    if not local and not re.fullmatch(r"https://[^/\s]+", web.public_url):
+        raise SettingsError("web.public_url has to look like https://news.example.com, without a path")
+    if local and mail.transport == "smtp" and not settings.sending.test_mode:
+        raise SettingsError("web.public_url is only reachable on this computer, so nobody could unsubscribe")
+    if web.privacy_url and not web.privacy_url.startswith("https://"):
+        raise SettingsError("web.privacy_url has to start with https://")
+    if not all(re.fullmatch(r"https://[^/\s]+", origin) for origin in web.allowed_origins):
+        raise SettingsError("web.allowed_origins has to look like https://shop.example.com, without a path")
+    for path, number, low in (
+        ("tracking.attribution_days", settings.tracking.attribution_days, 1),
+        ("sync.every_minutes", settings.sync.every_minutes, 1),
+        ("privacy.delete_unconfirmed_days", settings.privacy.delete_unconfirmed_days, 7),
+        ("privacy.delete_history_days", settings.privacy.delete_history_days, 30),
+    ):
+        if number < low:
+            raise SettingsError(f"{path} has to be at least {low}")
 
 
 def load_env(path: str | Path) -> None:
