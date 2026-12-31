@@ -50,14 +50,14 @@ See what a mail brought in.
 - Attribute revenue to mails ([#21](https://github.com/arma004/email-marketing/issues/21))
 - Add A/B tests ([#22](https://github.com/arma004/email-marketing/issues/22))
 
-## 6. Move from Klaviyo
+## 6. Moving
 
-Take over everything from an existing Klaviyo account, see the [guide](klaviyo.md).
+Take over everything from a previous tool, see the [guide](moving.md).
 
-- Import contacts, consent and suppressions from Klaviyo ([#28](https://github.com/arma004/email-marketing/issues/28))
-- Import events and mail history from Klaviyo ([#29](https://github.com/arma004/email-marketing/issues/29))
-- Import templates and campaigns from Klaviyo ([#30](https://github.com/arma004/email-marketing/issues/30))
-- Import segments and flows from Klaviyo ([#31](https://github.com/arma004/email-marketing/issues/31))
+- Import contacts, consent and suppressions from a previous tool ([#28](https://github.com/arma004/email-marketing/issues/28))
+- Import events and mail history from a previous tool ([#29](https://github.com/arma004/email-marketing/issues/29))
+- Import templates and campaigns from a previous tool ([#30](https://github.com/arma004/email-marketing/issues/30))
+- Import segments and flows from a previous tool ([#31](https://github.com/arma004/email-marketing/issues/31))
 - Write the checklist for the switch ([#32](https://github.com/arma004/email-marketing/issues/32))
 
 ## Not planned

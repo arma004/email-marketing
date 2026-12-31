@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - The repository has moved in and put its name on the letterbox: README, roadmap, decisions and templates are here. No mail leaves the house yet (#1)
-- The roadmap learned to pack moving boxes: contacts, history, templates and flows can come along from Klaviyo (#24)
+- The roadmap learned to pack moving boxes: contacts, history, templates and flows can come along from a previous tool (#24)
 - The paperwork is signed: MIT license, so take it, bend it, make it yours (#2)
 - Every shop gets its own control panel: name, colours, languages and limits live in one settings file, and a typo gets a polite tap on the shoulder instead of silence (#25)
 - Contacts have a home, and the bouncer at the door knows the rules: no consent, no mail. Whoever says goodbye stays gone, even if an old list claims otherwise (#3)
@@ -29,7 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Clicks and goodbyes are counted, opens only if you insist. Robots that open every link are politely ignored (#20)
 - You pick the postman: any SMTP provider works, and four of them also report bounces (#8)
 - A guide for moving in, going live and keeping backups, plus a demo with three invented months of history (#27)
-- The moving van from Klaviyo has arrived: contacts with their consent, everyone who ever said no, lists and years of history. It counts the boxes on both sides and admits when one is missing (#28, #29)
+- The moving van has arrived: contacts with their consent, everyone who ever said no, lists and years of history. It counts the boxes on both sides and admits when one is missing (#28, #29)
 - Templates bring their own pictures, old campaigns get a quiet place in the archive, and segments and flows wait switched off until you have looked at them. What could not be translated is written on the box (#30, #31)
 - A checklist for moving day, including the way back (#32)
 
@@ -40,3 +40,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - No favourites any more: the plan now fits any online shop, and Shopify is simply the first guest at the table (#24)
+- The tool now introduces itself without mentioning anybody else, and the moving van takes orders from any address: `email-marketing import SOURCE` (#44)

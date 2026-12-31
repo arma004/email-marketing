@@ -10,11 +10,12 @@ from unittest import mock
 
 import requests
 from db import ToolTest
-from klaviyo_account import ACCOUNT, Answer, Session, consent, entry, profile
+from import_account import ACCOUNT, Answer, Session, consent, entry, profile
 
-from email_marketing import contacts, countries, flows, klaviyo, pictures, reports, segments
-from email_marketing.klaviyo.history import clean
-from email_marketing.klaviyo.templates import translate
+from email_marketing import contacts, countries, flows, pictures, reports, segments
+from email_marketing.importers import klaviyo
+from email_marketing.importers.klaviyo.history import clean
+from email_marketing.importers.klaviyo.templates import translate
 
 
 class ClientTest(unittest.TestCase):
@@ -143,7 +144,7 @@ class ImportTest(ToolTest):
         self.assertEqual(ada["created_at"], datetime(2024, 5, 6, 7, 8, 9))
         self.assertEqual((ada["consent_state"], ada["consent_at"]), ("subscribed", datetime(2026, 1, 2, 3, 4, 5)))
         self.assertEqual(self.one("SELECT wording FROM consent_log WHERE contact_id = %s", ada["id"]),
-                         "Klaviyo: FORM Newsletter")  # fmt: skip
+                         "Import: FORM Newsletter")  # fmt: skip
         self.assertEqual(contacts.counts(self.connection, True)["mailable"], 1)
         self.assertEqual(contacts.counts(self.connection, False)["mailable"], 2)
         self.assertIsNone(self.person("fay")["consent_state"])
@@ -151,8 +152,8 @@ class ImportTest(ToolTest):
         reasons = {row["reason"] for row in self.rows("SELECT reason FROM suppressions")}
         self.assertEqual(reasons, {"unsubscribed", "hard_bounce", "complaint", "manual"})
         numbers = report.numbers["people"]
-        self.assertEqual((numbers["profiles in Klaviyo"], numbers["saved"]), (8, 7))
-        self.assertEqual(numbers["may be mailed according to Klaviyo"], 2)
+        self.assertEqual((numbers["profiles in the old tool"], numbers["saved"]), (8, 7))
+        self.assertEqual(numbers["may be mailed according to the old tool"], 2)
         self.assertEqual(numbers["of them may be mailed here"], 1)
         self.assertIn("1 contacts never confirmed", " ".join(report.remarks["people"]))
         self.assertNotIn("@", " ".join(report.lines()))
@@ -299,7 +300,7 @@ class ImportTest(ToolTest):
         self.assertTrue(split["yes"][0]["ignore_limit"])
         self.assertEqual((second["amount"], second["unit"]), (30, "hours"))
         self.assertEqual(last["type"], "mail")
-        for text in ("send-sms", "switched off in Klaviyo", "The flow in Klaviyo", "First time?"):
+        for text in ("send-sms", "switched off in the old tool", "The flow in the old tool", "First time?"):
             self.assertIn(text, flow["notes"])
         html = self.one("SELECT content FROM mails WHERE external_id = 'flow:3'")
         self.assertIn("{{ checkout.url }}", html)

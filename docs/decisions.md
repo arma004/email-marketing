@@ -14,7 +14,7 @@
 
 **One tool, many shops.** The code knows no certain shop. Differences are settings, and shop systems are connectors behind one interface. Each shop runs its own installation with its own database, so the contacts of two shops can never mix.
 
-**Moving means switching, not running both.** Contacts and suppressions are imported from Klaviyo first and again right before the switch. Imported flows start as drafts, so nobody gets the same mail from both systems.
+**Moving means switching, not running both.** Contacts and suppressions are imported from the previous tool first and again right before the switch. Imported flows start as drafts, so nobody gets the same mail from both systems.
 
 **MIT license.** Anyone may use, change and sell the tool, as long as the copyright notice stays.
 

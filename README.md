@@ -1,6 +1,6 @@
 # Email Marketing
 
-Self-hosted email marketing for any online shop: contacts, segments, campaigns and automated flows. The feature set is inspired by Klaviyo.
+Self-hosted email marketing for any online shop: contacts, segments, campaigns and automated flows.
 
 ![Overview of the administration](docs/images/overview.png)
 
@@ -11,16 +11,16 @@ Self-hosted email marketing for any online shop: contacts, segments, campaigns a
 | [📬 Sending](docs/sending.md) | The way of a mail, limits and safety |
 | [✉️ Mail providers](docs/providers.md) | Settings and bounce reports |
 | [🔒 Privacy and security](docs/privacy.md) | What is stored, for how long, and how it is protected |
-| [🚚 Move from Klaviyo](docs/klaviyo.md) | Import and checklist for the switch |
+| [🚚 Moving](docs/moving.md) | Import from a previous tool, and a checklist for the switch |
 | [🔌 Connectors](docs/connectors.md) | How a shop system is attached |
 | [⌨️ API and commands](docs/api.md) | Command line, events from other programs, monitoring |
 | [🗄️ Database](docs/database.md) | Tables, and the rule for who may be mailed |
 | [🧠 Technical decisions](docs/decisions.md) | What was decided, and why |
-| [🗺️ Roadmap](docs/roadmap.md) | Six steps, from the first contact to the move from Klaviyo |
+| [🗺️ Roadmap](docs/roadmap.md) | Six steps, from the first contact to the move |
 
 ## Description
 
-Tools like Klaviyo charge by the number of contacts, so a growing list costs more even when it is rarely mailed. This project keeps contacts, consent and mail history in the shop's own database and pays a delivery provider only for mails that are sent.
+Most hosted services charge by the number of contacts, so a growing list costs more even when it is rarely mailed. This project keeps contacts, consent and mail history in the shop's own database and pays a delivery provider only for mails that are sent.
 
 The tool is not tied to a certain shop. Everything that differs between shops, such as name, sender, design, languages and limits, is a setting of the installation. Shop systems are attached through connectors, and Shopify is the first one.
 
@@ -31,7 +31,7 @@ What it does:
 - ask for a review at the right time after a purchase
 - send a newsletter to a chosen group, for example everyone who bought a certain product
 - show how much revenue each mail brought in
-- take over contacts, consent, history, templates, segments and flows from an existing Klaviyo account
+- take over contacts, consent, history, templates, segments and flows from a previous tool
 
 Order confirmations and other service mails stay outside this project. They must arrive even when marketing is stopped.
 
@@ -61,7 +61,7 @@ Python with Flask, Jinja and Waitress, MariaDB, plain HTML and JavaScript. Shopi
 ```
 src/email_marketing/
 ├── connectors/     shop systems: sample shop, Shopify
-├── klaviyo/        import of an existing account
+├── importers/      import from a previous tool
 ├── migrations/     the tables
 ├── web/            pages for readers and the administration
 ├── segments.py     rules into SQL

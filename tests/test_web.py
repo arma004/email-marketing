@@ -600,7 +600,7 @@ class TranslationTest(ToolTest):
             return node.value if isinstance(node, ast.Constant) else None
 
         found = 0
-        for file in (SOURCE / "klaviyo").glob("*.py"):
+        for file in (SOURCE / "importers" / "klaviyo").glob("*.py"):
             for node in ast.walk(ast.parse(file.read_text(encoding="utf-8"))):
                 if not isinstance(node, ast.Call) or not node.args or text(node.args[0]) is None:
                     continue

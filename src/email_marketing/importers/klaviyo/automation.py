@@ -8,9 +8,9 @@ from typing import Any
 from email_marketing import flows, segments
 from email_marketing.database import insert
 from email_marketing.flows import FlowError
-from email_marketing.klaviyo.base import MAIL_METRICS, SHOP_METRICS, SIGNUP_METRICS, SOURCE, Job, event_name
-from email_marketing.klaviyo.content import Mails
-from email_marketing.klaviyo.rules import DAYS, NOBODY, Translator
+from email_marketing.importers.klaviyo.base import MAIL_METRICS, SHOP_METRICS, SIGNUP_METRICS, SOURCE, Job, event_name
+from email_marketing.importers.klaviyo.content import Mails
+from email_marketing.importers.klaviyo.rules import DAYS, NOBODY, Translator
 from email_marketing.segments import SegmentError
 
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
@@ -65,7 +65,7 @@ def import_flows(job: Job, content: Mails) -> None:
             job.report.count("flows", "known already, not changed")
             continue
         if details.get("archived"):
-            job.report.count("flows", "left out: archived in Klaviyo")
+            job.report.count("flows", "left out: archived in the old tool")
             continue
         answer = job.client.get(f"/api/flows/{entry['id']}", {"additional-fields[flow]": "definition"})
         source = answer["data"]["attributes"].get("definition") or {}
@@ -84,7 +84,7 @@ def import_flows(job: Job, content: Mails) -> None:
         notes = [
             *problems,
             "",
-            f"The flow in Klaviyo (it was {details.get('status') or 'unknown'}):",
+            f"The flow in the old tool (it was {details.get('status') or 'unknown'}):",
             *builder.outline(),
         ]
         known[entry["id"]] = insert(
@@ -205,7 +205,7 @@ class Builder:
             if event:
                 ends.append(event)
             elif len(conditions) == 1 and conditions[0].get("type") == "profile-not-in-flow":
-                self.problems.append("Klaviyo skipped contacts who were in this flow before. See: how often.")
+                self.problems.append("The old tool skipped contacts who were in this flow before. See: how often.")
             else:
                 groups += translator.group(conditions)
         self.problems += translator.problems
@@ -370,13 +370,13 @@ class Builder:
             numbers.append(self.content.create(key, f"{self.name}: {title}", subject, preview, template))
         first = versions[0]
         if first.get("status") in ("draft", "disabled"):
-            self.problems.append(f"This mail was switched off in Klaviyo, so the step was left out: {title}")
+            self.problems.append(f"This mail was switched off in the old tool, so the step was left out: {title}")
             return []
         if first.get("status") == "manual":
-            self.problems.append(f"Klaviyo waited for a release by hand. Here, this mail is sent at once: {title}")
+            self.problems.append(f"The old tool waited for a release by hand. Here, this mail is sent at once: {title}")
         message = first.get("message") or {}
         if message.get("transactional"):
-            self.problems.append(f"Klaviyo sent this mail without consent, here only subscribers get it: {title}")
+            self.problems.append(f"The old tool sent this mail without consent, here only subscribers get it: {title}")
         step: dict[str, Any] = {"id": self.id(), "type": "mail", "mail_id": numbers[0]}
         if len(numbers) > 1:
             step["mail_b_id"] = numbers[1]
@@ -407,7 +407,7 @@ class Builder:
 
     def properties(self, data: dict[str, Any]) -> list[dict[str, Any]]:
         if data.get("status") in ("draft", "disabled"):
-            self.problems.append("A change of the profile was switched off in Klaviyo and left out.")
+            self.problems.append("A change of the profile was switched off in the old tool and left out.")
             return []
         result = []
         for change in data.get("profile_operations") or []:

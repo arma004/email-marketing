@@ -7,8 +7,8 @@ import re
 from email_marketing.web.german import GERMAN
 
 LINES = {
-    "A change of the profile was switched off in Klaviyo and left out.": "Eine Änderung am Profil war in Klaviyo ausgeschaltet und wurde weggelassen.",  # noqa: E501
-    "A link leads to Klaviyo.": "Ein Link führt zu Klaviyo.",
+    "A change of the profile was switched off in the old tool and left out.": "Eine Änderung am Profil war im alten Tool ausgeschaltet und wurde weggelassen.",  # noqa: E501
+    "A link leads to the old tool.": "Ein Link führt zum alten Tool.",
     "A picture could not be copied: {a}": "Ein Bild ließ sich nicht kopieren: {a}",
     "A picture is on another server: {a}": "Ein Bild liegt auf einem fremden Server: {a}",
     "A split has to be described again. Until then, everybody takes the path No.": "Eine Verzweigung muss neu beschrieben werden. Bis dahin nehmen alle den Weg Nein.",  # noqa: E501
@@ -19,11 +19,11 @@ LINES = {
     "Blocked addresses count as unsubscribed only if the contact said so.": "Gesperrte Adressen zählen nur als abgemeldet, wenn der Kontakt das selbst wollte.",  # noqa: E501
     "Cannot be switched on yet: {a}": "Lässt sich noch nicht einschalten: {a}",
     "Here, a flow with a date starts every year.": "Hier startet ein Ablauf mit Datum jedes Jahr.",
-    "Klaviyo delivered no content for this mail.": "Klaviyo hat für diese E-Mail keinen Inhalt geliefert.",
-    "Klaviyo sent this mail without consent, here only subscribers get it: {a}": "Klaviyo hat diese E-Mail auch ohne Einwilligung verschickt, hier bekommen sie nur Abonnenten: {a}",  # noqa: E501
-    "Klaviyo skipped contacts who were in this flow before. See: how often.": "Klaviyo hat Kontakte übersprungen, die schon in diesem Ablauf waren. Das regelt hier: Wie oft.",  # noqa: E501
-    "Klaviyo stores no subject here.": "Klaviyo speichert hier keinen Betreff.",
-    "Klaviyo waited for a release by hand. Here, this mail is sent at once: {a}": "Klaviyo hat auf eine Freigabe von Hand gewartet. Hier geht diese E-Mail sofort raus: {a}",  # noqa: E501
+    "The old tool delivered no content for this mail.": "Das alte Tool hat für diese E-Mail keinen Inhalt geliefert.",
+    "The old tool sent this mail without consent, here only subscribers get it: {a}": "Das alte Tool hat diese E-Mail auch ohne Einwilligung verschickt, hier bekommen sie nur Abonnenten: {a}",  # noqa: E501
+    "The old tool skipped contacts who were in this flow before. See: how often.": "Das alte Tool hat Kontakte übersprungen, die schon in diesem Ablauf waren. Das regelt hier: Wie oft.",  # noqa: E501
+    "The old tool stores no subject here.": "Das alte Tool speichert hier keinen Betreff.",
+    "The old tool waited for a release by hand. Here, this mail is sent at once: {a}": "Das alte Tool hat auf eine Freigabe von Hand gewartet. Hier geht diese E-Mail sofort raus: {a}",  # noqa: E501
     "No counterpart, left out: {a}": "Gibt es hier nicht, weggelassen: {a}",
     "Nobody fulfils this condition until you replace it: {a}": "Diese Bedingung erfüllt niemand, bis du sie ersetzt: {a}",  # noqa: E501
     "Nothing fulfils this condition until you replace it: {a}": "Diese Bedingung ist nie erfüllt, bis du sie ersetzt: {a}",  # noqa: E501
@@ -33,19 +33,19 @@ LINES = {
     "The event {a} only has history, until another program reports new ones.": "Vom Ereignis {a} gibt es nur den alten Verlauf, bis ein anderes Programm neue meldet.",  # noqa: E501
     "The pool {a} needs coupon codes.": "Der Vorrat {a} braucht Gutscheincodes.",
     "The property {a} cannot be set to the current date, so it was left out.": "Die Eigenschaft {a} lässt sich nicht auf das heutige Datum setzen und wurde weggelassen.",  # noqa: E501
-    "The random part contains other people than in Klaviyo.": "Der zufällige Teil enthält andere Personen als in Klaviyo.",  # noqa: E501
+    "The random part contains other people than in the old tool.": "Der zufällige Teil enthält andere Personen als im alten Tool.",  # noqa: E501
     "The shop delivers no value {a}. Please choose another one.": "Der Shop liefert keinen Wert {a}. Bitte wähle einen anderen.",  # noqa: E501
     "The steps have to be built again: {a}": "Die Schritte müssen neu gebaut werden: {a}",
     "The subject was empty.": "Der Betreff war leer.",
     "The trigger has to be chosen again: {a}": "Der Auslöser muss neu gewählt werden: {a}",
     "This change of the profile was left out: {a}": "Diese Änderung am Profil wurde weggelassen: {a}",
     "This mail cannot be sent yet: {a}": "Diese E-Mail lässt sich noch nicht versenden: {a}",
-    "This mail was switched off in Klaviyo, so the step was left out: {a}": "Diese E-Mail war in Klaviyo ausgeschaltet, deshalb fehlt der Schritt: {a}",  # noqa: E501
+    "This mail was switched off in the old tool, so the step was left out: {a}": "Diese E-Mail war im alten Tool ausgeschaltet, deshalb fehlt der Schritt: {a}",  # noqa: E501
     "This segment is empty until you describe it again: {a}": "Dieses Segment ist leer, bis du es neu beschreibst: {a}",
     "This step does not exist here and was left out: {a}": "Diesen Schritt gibt es hier nicht, er wurde weggelassen: {a}",  # noqa: E501
-    "The flow in Klaviyo (it was {a}):": "Der Ablauf in Klaviyo (Zustand: {a}):",
+    "The flow in the old tool (it was {a}):": "Der Ablauf im alten Tool (Zustand: {a}):",
     "{a} hours became {b} days.": "Aus {a} Stunden wurden {b} Tage.",
-    "{a} only finds mails that Klaviyo sent.": "{a} findet nur E-Mails, die Klaviyo verschickt hat.",
+    "{a} only finds mails that the old tool sent.": "{a} findet nur E-Mails, die das alte Tool verschickt hat.",
 }  # fmt: skip
 # Stand in brackets at the end of a line
 REASONS = {
