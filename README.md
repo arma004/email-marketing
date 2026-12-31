@@ -1,31 +1,34 @@
 # Email Marketing
 
-Self-hosted email marketing for online shops: contacts, segments, campaigns and automated flows. The feature set is inspired by Klaviyo.
+Self-hosted email marketing for any online shop: contacts, segments, campaigns and automated flows. The feature set is inspired by Klaviyo.
 
 > **Status: planning.** There is no code to run yet. The [roadmap](docs/roadmap.md) shows what comes first.
 
 | | |
 |---|---|
-| [🗺️ Roadmap](docs/roadmap.md) | Five steps from the first contact to revenue per mail |
+| [🗺️ Roadmap](docs/roadmap.md) | Six steps, from the first contact to the move from Klaviyo |
 | [🧠 Technical decisions](docs/decisions.md) | What is decided, what is still open, and why |
 
 ## Description
 
 Tools like Klaviyo charge by the number of contacts, so a growing list costs more even when it is rarely mailed. This project keeps contacts, consent and mail history in the shop's own database and pays a delivery provider only for mails that are sent.
 
-The first use case is a Shopify shop that wants to:
+The tool is not tied to a certain shop. Everything that differs between shops, such as name, sender, design, languages and limits, is a setting of the installation. Shop systems are attached through connectors, and Shopify is the first one.
+
+What it is meant to do:
 
 - welcome new subscribers after a confirmed signup
 - remind people of an abandoned checkout
 - ask for a review at the right time after a purchase
 - send a newsletter to a chosen group, for example everyone who bought a certain product
-- see how much revenue each mail brought in
+- show how much revenue each mail brought in
+- take over contacts, consent, history, templates, segments and flows from an existing Klaviyo account
 
 Order confirmations and other service mails stay outside this project. They must arrive even when marketing is stopped.
 
 ## Planned technologies
 
-Python, MariaDB, the Shopify Admin API and a mail delivery provider that is [still to be chosen](https://github.com/arma004/email-marketing/issues/8).
+Python, MariaDB, the Shopify Admin API for the first connector and a mail delivery provider that is [still to be chosen](https://github.com/arma004/email-marketing/issues/8).
 
 ## Contributing
 
@@ -35,7 +38,7 @@ Python, MariaDB, the Shopify Admin API and a mail delivery provider that is [sti
 4. Name files with underscores (`send_queue.py`), and git names such as branches and labels with hyphens.
 5. Add an entry to the [CHANGELOG](CHANGELOG.md) and open a pull request.
 
-This repository is public. Never commit credentials, mail addresses or any other customer data, not even in tests.
+This repository is public and holds the general tool only. Settings, texts and flows of a certain shop stay with its installation. Never commit credentials, mail addresses or any other customer data, not even in tests.
 
 ## License
 
