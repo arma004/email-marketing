@@ -8,6 +8,7 @@ Self-hosted email marketing for any online shop: contacts, segments, campaigns a
 |---|---|
 | [🗺️ Roadmap](docs/roadmap.md) | Six steps, from the first contact to the move from Klaviyo |
 | [🚀 Installation](docs/installation.md) | Requirements, setup and settings |
+| [🔌 Connectors](docs/connectors.md) | How a shop system is attached |
 | [🗄️ Database](docs/database.md) | Tables, and the rule for who may be mailed |
 | [🧠 Technical decisions](docs/decisions.md) | What is decided, what is still open, and why |
 

@@ -33,6 +33,13 @@ max_per_contact_and_week = 3
 # true: only contacts who confirmed their signup by mail may receive marketing mail
 require_double_opt_in = true
 
+[connector]
+# The shop system. "sample" is an invented shop, for trying the tool out
+type = "sample"
+
+[connector.options]
+customers = 50
+
 [database]
 host = "localhost"
 port = 3306

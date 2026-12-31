@@ -35,7 +35,9 @@ class CommandTest(DatabaseTest):
                 self.assertEqual(self.run_cli("migrate"), (0, "OK  001_base.sql\n"))
                 self.assertEqual(self.run_cli("migrate"), (0, "OK  Nothing to do\n"))
                 self.assertEqual(self.run_cli("check")[0], 0)
-                self.assertIn("mailable", self.run_cli("stats")[1])
+                self.assertIn("customers       50 saved", self.run_cli("sync")[1])
+                self.assertEqual(self.run_cli("sync", "--full")[0], 0)
+                self.assertRegex(self.run_cli("stats")[1], r"contacts +50\n")
             with mock.patch.dict(os.environ, {"EMAIL_MARKETING_DATABASE_PASSWORD": "wrong"}):
                 code, text = self.run_cli("check")
                 self.assertEqual(code, 1)

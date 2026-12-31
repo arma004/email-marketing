@@ -32,7 +32,7 @@ class ParseTest(unittest.TestCase):
         self.assertTrue(result.consent.require_double_opt_in)
 
     def test_defaults_are_safe(self):
-        data = {name: EXAMPLE[name] for name in ("shop", "sender", "database")}
+        data = {name: EXAMPLE[name] for name in ("shop", "sender", "database", "connector")}
         result = settings.parse(data)
         self.assertTrue(result.sending.test_mode)
         self.assertEqual(result.sending.test_recipients, [])

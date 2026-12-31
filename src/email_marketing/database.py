@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from importlib import resources
 
@@ -13,7 +15,6 @@ from pymysql.cursors import DictCursor
 from email_marketing.settings import Database
 
 _FILE = re.compile(r"(\d{3})_[a-z0-9_]+\.sql")
-_LOCK = "email_marketing_migration"
 
 
 class DatabaseError(Exception):
@@ -52,6 +53,20 @@ def now() -> datetime:
     return to_utc(datetime.now(timezone.utc))
 
 
+@contextmanager
+def lock(connection: Connection, task: str) -> Iterator[None]:
+    """Makes sure that a task runs only once at a time per database."""
+    with connection.cursor() as cursor:
+        # The database is part of the name, because MariaDB shares locks between all databases
+        cursor.execute("SELECT GET_LOCK(CONCAT(DATABASE(), '.', %s), 5) AS locked", (task,))
+        if cursor.fetchone()["locked"] != 1:
+            raise DatabaseError(f"Already running: {task}")
+        try:
+            yield
+        finally:
+            cursor.execute("SELECT RELEASE_LOCK(CONCAT(DATABASE(), '.', %s))", (task,))
+
+
 def _migrations() -> dict[int, tuple[str, str]]:
     found = {}
     for file in resources.files("email_marketing").joinpath("migrations").iterdir():
@@ -83,24 +98,18 @@ def pending(connection: Connection) -> list[str]:
 
 def migrate(connection: Connection) -> list[str]:
     """Brings the schema up to date and returns the names of the applied files."""
-    with connection.cursor() as cursor:
-        cursor.execute("SELECT GET_LOCK(%s, 10) AS locked", (_LOCK,))
-        if cursor.fetchone()["locked"] != 1:
-            raise DatabaseError("Another migration is running")
-        try:
-            cursor.execute(
-                "CREATE TABLE IF NOT EXISTS schema_migrations ("
-                " version INT NOT NULL PRIMARY KEY, name VARCHAR(191) NOT NULL,"
-                " applied_at DATETIME NOT NULL DEFAULT UTC_TIMESTAMP()) ENGINE=InnoDB"
-            )
-            missing = pending(connection)
-            for version, (name, sql) in _migrations().items():
-                if name not in missing:
-                    continue
-                for statement in _statements(sql):
-                    cursor.execute(statement)
-                cursor.execute("INSERT INTO schema_migrations (version, name) VALUES (%s, %s)", (version, name))
-                connection.commit()
-            return missing
-        finally:
-            cursor.execute("SELECT RELEASE_LOCK(%s)", (_LOCK,))
+    with lock(connection, "migrate"), connection.cursor() as cursor:
+        cursor.execute(
+            "CREATE TABLE IF NOT EXISTS schema_migrations ("
+            " version INT NOT NULL PRIMARY KEY, name VARCHAR(191) NOT NULL,"
+            " applied_at DATETIME NOT NULL DEFAULT UTC_TIMESTAMP()) ENGINE=InnoDB"
+        )
+        missing = pending(connection)
+        for version, (name, sql) in _migrations().items():
+            if name not in missing:
+                continue
+            for statement in _statements(sql):
+                cursor.execute(statement)
+            cursor.execute("INSERT INTO schema_migrations (version, name) VALUES (%s, %s)", (version, name))
+            connection.commit()
+        return missing
