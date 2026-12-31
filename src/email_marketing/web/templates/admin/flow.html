@@ -1,4 +1,5 @@
 {% extends "admin/base.html" %}
+{% from "admin/_remarks.html" import remarks with context %}
 {% block title %}{{ flow.name }}{% endblock %}
 {% macro act(action, text, style, ask) %}<form method="post" action="{{ url_for('admin.change_flow', number=flow.id, action=action) }}"{% if ask %} data-ask="{{ ask }}"{% endif %}>{{ csrf() }}<button class="{{ style }}" data-needs-saved>{{ text }}</button></form>{% endmacro %}
 {% block content %}
@@ -7,7 +8,7 @@
 {% if flow.state != "live" %}{{ act("start", _("Switch on"), "", _("Switch on this flow? From now on it sends mails on its own.")) }}{% else %}{{ act("pause", _("Pause"), "second", "") }}{% endif %}
 {% if flow.state != "draft" %}{{ act("stop", _("Stop"), "danger", _("Stop this flow? All contacts inside of it leave.")) }}{% endif %}</div>{% endif %}</div>
 <p id="status" class="status" role="status"></p>
-{% if flow.notes %}<details class="notice warn" open><summary>{{ _("Imported. Please check these points:") }}</summary><p class="lines">{{ flow.notes }}</p></details>{% endif %}
+{{ remarks("flows", flow) }}
 {% if report.runs %}<dl class="numbers">
 <div><dt>{{ _("Inside right now") }}</dt><dd>{{ number(report.runs.get("active", 0)) }}</dd></div>
 <div><dt>{{ _("Finished") }}</dt><dd>{{ number(report.runs.get("done", 0)) }}</dd><dd class="more">{{ _("{number} left earlier", number=number(report.runs.get("left", 0) + report.runs.get("failed", 0))) }}</dd></div>

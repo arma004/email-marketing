@@ -119,3 +119,22 @@ def overview(connection: Connection, days: int = 30) -> dict[str, Any]:
             for day in calendar
         ],
     }
+
+
+def archive(connection: Connection, campaign: dict[str, Any]) -> dict[str, int]:
+    """How many people received, opened and clicked an imported campaign, as far as its history was imported."""
+    if campaign["started_at"] is None:
+        return dict.fromkeys(("received", "opened", "clicked"), 0)
+    found = rows(
+        connection,
+        "SELECT type, COUNT(DISTINCT contact_id) AS people FROM events"
+        " WHERE type IN ('mail_received', 'mail_opened', 'mail_clicked') AND source = %s"
+        " AND happened_at BETWEEN %s AND %s"
+        " AND JSON_UNQUOTE(JSON_EXTRACT(properties, '$.\"Campaign Name\"')) = %s GROUP BY type",
+        campaign["source"],
+        campaign["started_at"] - timedelta(days=1),
+        campaign["started_at"] + timedelta(days=90),
+        campaign["name"],
+    )
+    people = {entry["type"][5:]: entry["people"] for entry in found}
+    return {name: people.get(name, 0) for name in ("received", "opened", "clicked")}

@@ -10,10 +10,11 @@ import sys
 import threading
 from collections.abc import Callable
 from contextlib import closing
+from pathlib import Path
 
 from pymysql.connections import Connection
 
-from email_marketing import __version__, connectors, contacts, database, demo, sync, tokens, web, worker
+from email_marketing import __version__, connectors, contacts, database, demo, klaviyo, sync, tokens, web, worker
 from email_marketing.connectors import Connector, ConnectorError
 from email_marketing.database import DatabaseError
 from email_marketing.settings import Settings, SettingsError, credential, load
@@ -79,6 +80,26 @@ def fill_demo(settings: Settings, args: argparse.Namespace) -> int:
     return 0
 
 
+def import_klaviyo(settings: Settings, args: argparse.Namespace) -> int:
+    """Copy contacts, consent, history, mails, segments and flows out of Klaviyo"""
+    client = klaviyo.Client(credential("KLAVIYO_KEY"), export=args.export)
+    # The mails are tried out while they are imported, and that needs links
+    tokens.create("start", 1)
+    if args.dry_run:
+        print("Dry run: nothing is saved")
+    with closing(_connect(settings)) as connection:
+        report = klaviyo.run(
+            connection,
+            settings,
+            client,
+            args.only or klaviyo.PARTS,
+            args.dry_run,
+            lambda part: print(f"..  {part}", flush=True),
+        )
+    print("\n".join(report.lines()))
+    return 0
+
+
 def secret(settings: Settings | None, args: argparse.Namespace) -> int:
     """Print a new random value, for example for EMAIL_MARKETING_SECRET_KEY"""
     print(secrets.token_urlsafe(48))
@@ -123,6 +144,7 @@ COMMANDS: dict[str, Callable[..., int]] = {
     "sync": sync_shop,
     "stats": stats,
     "demo": fill_demo,
+    "import-klaviyo": import_klaviyo,
     "secret": secret,
     "user": user,
     "worker": run_worker,
@@ -138,6 +160,10 @@ def main(argv: list[str] | None = None) -> int:
     for name, function in COMMANDS.items():
         commands.add_parser(name, help=function.__doc__)
     commands.choices["sync"].add_argument("--full", action="store_true", help="read everything again")
+    importer = commands.choices["import-klaviyo"]
+    importer.add_argument("--dry-run", action="store_true", help="try everything and save nothing")
+    importer.add_argument("--only", nargs="+", choices=klaviyo.PARTS, metavar="PART", help=", ".join(klaviyo.PARTS))
+    importer.add_argument("--export", type=Path, metavar="FOLDER", help="also keep every answer of Klaviyo as a file")
     commands.choices["user"].add_argument("email")
     commands.choices["user"].add_argument("--role", choices=auth.ROLES, default="admin")
     commands.choices["user"].add_argument("--url", help="address of the web pages, if it is not web.public_url")
@@ -147,6 +173,6 @@ def main(argv: list[str] | None = None) -> int:
     try:
         # A secret is needed before the settings are complete
         return COMMANDS[args.command](None if args.command == "secret" else load(args.settings), args)
-    except (SettingsError, DatabaseError, ConnectorError, AuthError, demo.DemoError) as error:
+    except (SettingsError, DatabaseError, ConnectorError, AuthError, demo.DemoError, klaviyo.KlaviyoError) as error:
         print(f"ERROR  {error}", file=sys.stderr)
         return 1

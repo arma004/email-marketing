@@ -107,11 +107,15 @@ def values(
         "language": contact.get("language"),
         "country": contact.get("country"),
         "properties": from_json(contact.get("properties")),
-        "shop": {"name": settings.shop.name, "url": settings.shop.url},
+        "shop": {
+            "name": settings.shop.name,
+            "url": settings.shop.url,
+            "address": settings.sender.postal_address,
+        },
         "event": context.get("event") or {},
-        "order": context.get("order") or {},
-        "checkout": context.get("checkout") or {},
-        "coupon": Coupons(connection, contact["id"] or None),
+        "order": _with_products(connection, context.get("order") or {}),
+        "checkout": _with_products(connection, context.get("checkout") or {}),
+        "coupon": Coupons(connection if contact["id"] else None, contact["id"] or None),
         "year": today.year,
         "today": today.strftime("%Y-%m-%d"),
         "unsubscribe_url": f"{base}/u/{person}",
@@ -119,6 +123,32 @@ def values(
         "browser_url": f"{base}/b/{tokens.create('view', message_id)}" if message_id else base,
         "confirm_url": f"{base}/confirm/{context['confirm']}" if context.get("confirm") else base,
     }
+
+
+def _known_products(connection: Connection, items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    numbers = [str(item["product_id"]) for item in items if item.get("product_id")]
+    if not numbers:
+        return {}
+    marks = ", ".join(["%s"] * len(numbers))
+    found = rows(
+        connection, f"SELECT external_id, url, image_url FROM products WHERE external_id IN ({marks})", *numbers
+    )
+    return {product["external_id"]: product for product in found}
+
+
+def _with_products(connection: Connection | None, part: dict[str, Any]) -> dict[str, Any]:
+    """Adds picture and address to every product, for mails that list them in their own HTML."""
+    items = part.get("items")
+    if connection is None or not items:
+        return part
+    known = _known_products(connection, items)
+    complete = []
+    for item in items:
+        product = known.get(str(item.get("product_id")), {})
+        complete.append(
+            {**item, "image_url": item.get("image_url") or product.get("image_url"), "url": product.get("url")}
+        )
+    return {**part, "items": complete}
 
 
 SAMPLE_CONTACT = {
@@ -138,12 +168,7 @@ def products(connection: Connection, contact_id: int | None, context: dict[str, 
     columns = "p.external_id, p.title, p.url, p.image_url, p.price, p.currency"
     if source in ("order", "checkout"):
         items = (context.get(source) or {}).get("items") or []
-        numbers = [str(item["product_id"]) for item in items if item.get("product_id")]
-        known = {}
-        if numbers:
-            marks = ", ".join(["%s"] * len(numbers))
-            found = rows(connection, f"SELECT {columns} FROM products p WHERE p.external_id IN ({marks})", *numbers)
-            known = {product["external_id"]: product for product in found}
+        known = _known_products(connection, items)
         result = []
         for item in items:
             product = known.get(str(item.get("product_id")), {})
@@ -200,7 +225,7 @@ def build(
     """Renders a mail for a contact. Returns the language as well."""
     language = pick_language(content, language or contact.get("language"), settings.shop.default_language)
     context = context or {}
-    data = values(connection if contact["id"] else None, settings, contact, context, message_id)
+    data = values(connection, settings, contact, context, message_id)
     result = render.render(
         kind,
         content[language],

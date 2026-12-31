@@ -29,6 +29,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Clicks and goodbyes are counted, opens only if you insist. Robots that open every link are politely ignored (#20)
 - You pick the postman: any SMTP provider works, and four of them also report bounces (#8)
 - A guide for moving in, going live and keeping backups, plus a demo with three invented months of history (#27)
+- The moving van from Klaviyo has arrived: contacts with their consent, everyone who ever said no, lists and years of history. It counts the boxes on both sides and admits when one is missing (#28, #29)
+- Templates bring their own pictures, old campaigns get a quiet place in the archive, and segments and flows wait switched off until you have looked at them. What could not be translated is written on the box (#30, #31)
+- A checklist for moving day, including the way back (#32)
 
 ### Changed
 

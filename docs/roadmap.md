@@ -1,6 +1,6 @@
 # Roadmap
 
-The steps build on each other. Each one is a [milestone](https://github.com/arma004/email-marketing/milestones), and the issues hold the details and acceptance criteria. The import of contacts from Klaviyo ([#28](https://github.com/arma004/email-marketing/issues/28)) only needs steps 1 and 2, so it can start before the rest is finished.
+The steps build on each other. Each one is a [milestone](https://github.com/arma004/email-marketing/milestones), and the issues hold the details and acceptance criteria. All six steps are built. New wishes start as an issue.
 
 ## 1. Contacts and consent
 
@@ -52,7 +52,7 @@ See what a mail brought in.
 
 ## 6. Move from Klaviyo
 
-Take over everything from an existing Klaviyo account.
+Take over everything from an existing Klaviyo account, see the [guide](klaviyo.md).
 
 - Import contacts, consent and suppressions from Klaviyo ([#28](https://github.com/arma004/email-marketing/issues/28))
 - Import events and mail history from Klaviyo ([#29](https://github.com/arma004/email-marketing/issues/29))

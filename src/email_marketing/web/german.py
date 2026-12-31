@@ -639,4 +639,10 @@ GERMAN = {
     "{rate} unsubscribed": "{rate} abgemeldet",
     "{sent} sent, {clicks} clicked": "{sent} gesendet, {clicks} geklickt",
     "{sent} sent, {clicks} clicked, {revenue} revenue": "{sent} gesendet, {clicks} geklickt, {revenue} Umsatz",
+    "Received": "Bekommen",
+    "Show mail": "E-Mail ansehen",
+    "Everything is checked": "Alles geprüft",
+    "Remove these remarks? They cannot be shown again.": "Diese Hinweise entfernen? Sie lassen sich nicht wieder anzeigen.",  # noqa: E501
+    "This campaign was sent with another tool. The numbers count people and come from the imported history.": "Diese Kampagne wurde mit einem anderen Programm verschickt. Die Zahlen zählen Personen und stammen aus dem übernommenen Verlauf.",  # noqa: E501
+    "import checked": "Import geprüft",
 }
