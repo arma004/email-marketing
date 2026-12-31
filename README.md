@@ -2,11 +2,12 @@
 
 Self-hosted email marketing for any online shop: contacts, segments, campaigns and automated flows. The feature set is inspired by Klaviyo.
 
-> **Status: planning.** There is no code to run yet. The [roadmap](docs/roadmap.md) shows what comes first.
+> **Status: under construction.** The foundation is being built, no mail is sent yet. The [roadmap](docs/roadmap.md) shows what comes next.
 
 | | |
 |---|---|
 | [🗺️ Roadmap](docs/roadmap.md) | Six steps, from the first contact to the move from Klaviyo |
+| [🚀 Installation](docs/installation.md) | Requirements, setup and settings |
 | [🧠 Technical decisions](docs/decisions.md) | What is decided, what is still open, and why |
 
 ## Description

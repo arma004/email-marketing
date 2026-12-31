@@ -1,0 +1,40 @@
+# Copy this file to settings.toml and adapt it. settings.toml is ignored by git.
+# Passwords and keys do not belong here, they go into .env (see .env.example).
+
+[shop]
+name = "Example Shop"
+url = "https://shop.example.com"
+timezone = "Europe/Berlin"
+languages = ["en", "de"]
+default_language = "en"
+
+[sender]
+name = "Example Shop"
+address = "news@mail.example.com"
+reply_to = "hello@example.com"
+# Shown in the footer of every marketing mail
+postal_address = "Example Shop, Example Street 1, 12345 Example City"
+
+[design]
+logo_url = "https://shop.example.com/logo.png"
+primary_color = "#1a56db"
+text_color = "#1f2937"
+background_color = "#f3f4f6"
+
+[sending]
+# While test_mode is true, only the addresses in test_recipients can receive mail
+test_mode = true
+test_recipients = ["me@example.com"]
+max_per_hour = 200
+max_per_day = 1000
+max_per_contact_and_week = 3
+
+[consent]
+# true: only contacts who confirmed their signup by mail may receive marketing mail
+require_double_opt_in = true
+
+[database]
+host = "localhost"
+port = 3306
+name = "email_marketing"
+user = "email_marketing"
