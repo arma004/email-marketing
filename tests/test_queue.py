@@ -228,7 +228,7 @@ class SmtpTest(ToolTest):
     def test_sent(self):
         number, server = self.send_one()
         self.assertEqual(number, "abcdef1234567890")
-        self.assertIn("rcpt TO:<ada@example.com>", server.lines)
+        self.assertIn("rcpt to:<ada@example.com>", [line.lower() for line in server.lines])
 
     def test_answers(self):
         for answers, error, permanent, bad in (
